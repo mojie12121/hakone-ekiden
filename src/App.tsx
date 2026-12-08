@@ -14,12 +14,14 @@ import Faq from './components/Faq'
 import Sidebar from './components/Sidebar'
 import Footer from './components/Footer'
 import PageTop from './components/PageTop'
+import PlayerProfile, { type PlayerTarget } from './components/PlayerProfile'
 import { useContent } from './i18n/useContent'
 import './App.css'
 
 export default function App() {
   const { ui, lang } = useContent()
   const [selected, setSelected] = useState(5)
+  const [player, setPlayer] = useState<PlayerTarget | null>(null)
 
   useEffect(() => {
     document.documentElement.lang = lang === 'ja' ? 'ja' : 'zh-CN'
@@ -27,6 +29,30 @@ export default function App() {
     const meta = document.querySelector('meta[name="description"]')
     if (meta) meta.setAttribute('content', ui.description)
   }, [lang, ui])
+
+  useEffect(() => {
+    const match = window.location.hash.match(/^#player-(\d+)$/)
+    if (match) {
+      setPlayer({
+        rid: Number(match[1]),
+        name: '',
+        grade: '',
+        university: '',
+        edition: 0,
+        section: null,
+        time: '',
+        rank: null,
+      })
+    }
+  }, [])
+
+  useEffect(() => {
+    if (player?.rid) {
+      history.replaceState(null, '', `#player-${player.rid}`)
+    } else if (/^#player-/.test(window.location.hash)) {
+      history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }, [player])
 
   const openSection = (id: number) => {
     setSelected(id)
@@ -56,10 +82,10 @@ export default function App() {
               <Sections onSelect={openSection} />
               <PaceCalculator />
               <Teams />
-              <Entry />
+              <Entry onOpenPlayer={setPlayer} />
               <Glossary />
               <History />
-              <HistoryTeams />
+              <HistoryTeams onOpenPlayer={setPlayer} />
               <Faq />
             </div>
 
@@ -70,6 +96,7 @@ export default function App() {
 
       <Footer />
       <PageTop />
+      <PlayerProfile target={player} onClose={() => setPlayer(null)} />
     </>
   )
 }

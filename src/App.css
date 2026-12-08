@@ -1515,6 +1515,149 @@ tr.is-win th {
   vertical-align: 1px;
 }
 
+/* ===== player profile ===== */
+.player {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 32px 16px;
+}
+
+.player__backdrop {
+  position: fixed;
+  inset: 0;
+  border: 0;
+  background: rgba(8, 30, 52, 0.62);
+  cursor: pointer;
+}
+
+.player__panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 780px;
+  margin: auto;
+  background: #fff;
+  border: 1px solid #b9c8d6;
+  box-shadow: 0 24px 60px rgba(4, 26, 44, 0.45);
+}
+
+.player__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #b9c8d6;
+  background: rgba(255, 255, 255, 0.92);
+  color: #334;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.player__close:hover {
+  background: #fff;
+  color: var(--navy);
+}
+
+.player__head {
+  position: relative;
+  height: 210px;
+  overflow: hidden;
+  background: var(--navy);
+}
+
+.player__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.62;
+}
+
+.player__head-body {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 12px 18px 14px;
+  background: linear-gradient(transparent, rgba(5, 25, 45, 0.9));
+  color: #fff;
+}
+
+.player__kicker {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: #b9d3e8;
+}
+
+.player__name {
+  margin: 2px 0 4px;
+  font-size: 26px;
+  color: #fff;
+}
+
+.player__meta {
+  font-size: 12px;
+  color: #dbe8f3;
+}
+
+.player__body {
+  padding: 14px 18px 18px;
+}
+
+.player__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.player__stat {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: #f8fbfd;
+}
+
+.player__stat dt {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #55616d;
+}
+
+.player__stat dd {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.table--career .cell-ed {
+  width: 96px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.table--career .cell-year {
+  width: 62px;
+  text-align: center;
+  color: #55616d;
+}
+
+.table--career .cell-rank {
+  width: 60px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+body.is-player-open {
+  overflow: hidden;
+}
+
 /* ===== glossary ===== */
 .table--glossary .cell-term {
   width: 200px;
@@ -2098,6 +2241,32 @@ tr.is-win th {
 
   .table--eroster {
     min-width: 540px;
+  }
+
+  .table--career {
+    min-width: 560px;
+  }
+
+  .player {
+    padding: 0;
+  }
+
+  .player__panel {
+    max-width: none;
+    min-height: 100%;
+    border: 0;
+  }
+
+  .player__head {
+    height: 170px;
+  }
+
+  .player__name {
+    font-size: 22px;
+  }
+
+  .player__stats {
+    grid-template-columns: 1fr 1fr;
   }
 
   .table--kv th {

@@ -28,7 +28,8 @@ from pathlib import Path
 
 BASE = "https://www.hakone-ekiden.jp"
 CACHE = Path(__file__).parent / ".cache"
-OUT = Path(__file__).parent.parent / "src" / "data" / "entries.ts"
+DATA_DIR = Path(__file__).parent.parent / "src" / "data"
+OUT = DATA_DIR / "entries.ts"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36"
 
 # 第103回大会（2027年）の出場枠
@@ -366,6 +367,51 @@ def main() -> None:
             team["rosterSource"] = None
             team["rosterLabel"] = None
             team["roster"] = []
+
+    # 予選会メンバーは公式サイトに選手IDがないため、歴代区間エントリーから
+    # 同一大学・同一氏名で選手IDを引き当てる（見つからなければ null のまま）
+    resolved = 0
+    rosters_path = DATA_DIR / "rosters.ts"
+    history_path = DATA_DIR / "history-teams.ts"
+    if rosters_path.exists() and history_path.exists():
+        history_src = history_path.read_text(encoding="utf-8")
+        uni_start = history_src.index("HISTORY_UNIVERSITIES: { ja: string; zh: string }[] = ") + len(
+            "HISTORY_UNIVERSITIES: { ja: string; zh: string }[] = "
+        )
+        uni_list = json.loads(history_src[uni_start : history_src.index("export const HISTORY_EDITIONS")].rstrip())
+        uni_index = {u["ja"]: i for i, u in enumerate(uni_list)}
+
+        roster_src = rosters_path.read_text(encoding="utf-8")
+        r_start = roster_src.index("EDITION_ROSTERS: Record<string, Record<string, RosterRunner[]>> = ") + len(
+            "EDITION_ROSTERS: Record<string, Record<string, RosterRunner[]>> = "
+        )
+        r_end = roster_src.index("export const ROSTER_META")
+        edition_rosters = json.loads(roster_src[r_start:r_end])
+
+        def norm(text: str) -> str:
+            return re.sub(r"[\s\u3000]+", "", text)
+
+        rid_by_name: dict[tuple[int, str], int] = {}
+        for teams_map in edition_rosters.values():
+            for idx, runners in teams_map.items():
+                for runner in runners:
+                    if len(runner) > 4 and runner[4]:
+                        rid_by_name.setdefault((int(idx), norm(runner[2])), int(runner[4]))
+
+        for team in teams:
+            if team["rosterSource"] != "yosen103":
+                continue
+            idx = uni_index.get(team["name"])
+            if idx is None:
+                continue
+            for runner in team["roster"]:
+                if runner.get("rid") is None:
+                    rid = rid_by_name.get((idx, norm(runner["name"])))
+                    if rid:
+                        runner["rid"] = rid
+                        resolved += 1
+
+    print(f"予選会メンバーの選手ID解決: {resolved}名")
 
     # 並び順: シード（前回順位順）→ 予選会（順位順）→ 連合
     order = {"seed": 0, "qualifier": 1, "union": 2}

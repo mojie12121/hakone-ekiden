@@ -9,10 +9,15 @@ import {
 } from '../data/history-teams'
 import type { RosterRunner } from '../data/rosters'
 import { useContent } from '../i18n/useContent'
+import type { PlayerTarget } from './PlayerProfile'
 
 type RosterMap = Record<string, Record<string, RosterRunner[]>>
 
-export default function HistoryTeams() {
+export default function HistoryTeams({
+  onOpenPlayer,
+}: {
+  onOpenPlayer: (target: PlayerTarget) => void
+}) {
   const { ui, lang } = useContent()
   const t = ui.historyTeams
 
@@ -225,17 +230,36 @@ export default function HistoryTeams() {
                     .map((runner) => (
                       <tr
                         key={`${runner[0]}-${runner[2]}`}
-                        className={runner[4] === 1 ? 'is-award' : undefined}
+                        className={runner[5] === 1 ? 'is-award' : undefined}
                       >
                         <td className="cell-num">{runner[0]}</td>
                         <td>{runner[1] > 0 ? t.grade(runner[1]) : t.missing}</td>
-                        <th scope="row">{runner[2]}</th>
+                        <th scope="row">
+                          <button
+                            type="button"
+                            className="link-team"
+                            onClick={() =>
+                              onOpenPlayer({
+                                rid: runner[4],
+                                name: runner[2],
+                                grade: runner[1] > 0 ? String(runner[1]) : '',
+                                university: nameOf(openUni as number),
+                                edition: openEdition as number,
+                                section: runner[0],
+                                time: runner[3] !== null ? t.duration(runner[3]) : t.missing,
+                                rank: runner[5],
+                              })
+                            }
+                          >
+                            {runner[2]}
+                          </button>
+                        </th>
                         <td className="cell-num">
                           {runner[3] !== null ? t.duration(runner[3]) : t.missing}
                         </td>
                         <td className="cell-num">
-                          {runner[4] ?? t.missing}
-                          {runner[4] === 1 && <span className="roster-award">{t.award}</span>}
+                          {runner[5] ?? t.missing}
+                          {runner[5] === 1 && <span className="roster-award">{t.award}</span>}
                         </td>
                       </tr>
                     ))}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import SectionHeading from './SectionHeading'
 import { ENTRY_META, ENTRY_TEAMS, type EntryTeam } from '../data/entries'
+import type { PlayerTarget } from './PlayerProfile'
 import { useContent } from '../i18n/useContent'
 
 const CAT_CLASS: Record<EntryTeam['category'], string> = {
@@ -9,7 +10,7 @@ const CAT_CLASS: Record<EntryTeam['category'], string> = {
   union: 'is-union',
 }
 
-export default function Entry() {
+export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerTarget) => void }) {
   const { ui, lang } = useContent()
   const t = ui.entry
   const [selectedName, setSelectedName] = useState(ENTRY_TEAMS[0].name)
@@ -177,18 +178,24 @@ export default function Entry() {
                   <td className="cell-num">{isRaceRoster ? runner.section : runner.sectionRank}</td>
                   <td>{runner.grade}</td>
                   <th scope="row">
-                    {runner.rid ? (
-                      <a
-                        className="runner-link"
-                        href={`https://www.hakone-ekiden.jp/record/person.php?rid=${runner.rid}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {runner.name}
-                      </a>
-                    ) : (
-                      runner.name
-                    )}
+                    <button
+                      type="button"
+                      className="link-team"
+                      onClick={() =>
+                        onOpenPlayer({
+                          rid: runner.rid,
+                          name: runner.name,
+                          grade: runner.grade,
+                          university: team.name,
+                          edition: isRaceRoster ? ENTRY_META.rosterEdition : ENTRY_META.edition,
+                          section: isRaceRoster ? runner.section : null,
+                          time: runner.time,
+                          rank: runner.sectionRank,
+                        })
+                      }
+                    >
+                      {runner.name}
+                    </button>
                   </th>
                   {isRaceRoster && (
                     <td className="cell-num">

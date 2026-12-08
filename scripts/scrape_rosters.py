@@ -115,7 +115,8 @@ def main() -> None:
                 seconds = parse_time(span.get_text(strip=True)) if span else None
                 if seconds is None:
                     no_time += 1
-                runners.append([section, grade, person, seconds])
+                rid = re.search(r"rid=(\d+)", link.get("href", ""))
+                runners.append([section, grade, person, seconds, int(rid.group(1)) if rid else None])
             teams.setdefault(str(uni_index[base]), []).extend(runners)
             total_runners += len(runners)
         editions[str(no)] = teams
@@ -163,7 +164,7 @@ def main() -> None:
         for idx, runners in editions["102"].items():
             uname = unis[int(idx)]["ja"]
             for runner in runners:
-                computed[(uname, runner[0])] = runner[4]
+                computed[(uname, runner[0])] = runner[5]
         mismatches = [(k, official[k], computed.get(k)) for k in official if computed.get(k) != official[k]]
         rank_checks = len(official)
         print(f"区間順位の照合（第102回）: {len(official)}件中 不一致 {len(mismatches)}件")
@@ -179,6 +180,7 @@ def main() -> None:
         "  grade: number,\n"
         "  name: string,\n"
         "  seconds: number | null,\n"
+        "  rid: number | null,\n"
         "  rank: number | null,\n"
         "]\n\n"
         "export const EDITION_ROSTERS: Record<string, Record<string, RosterRunner[]>> = "

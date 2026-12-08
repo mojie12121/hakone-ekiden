@@ -1089,7 +1089,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "具志堅一斗",
         "time": "1:03:26",
-        "rid": null
+        "rid": 7775
       },
       {
         "section": null,
@@ -1097,7 +1097,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "丹　柊太郎",
         "time": "1:03:39",
-        "rid": null
+        "rid": 7774
       },
       {
         "section": null,
@@ -1105,7 +1105,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "上山　詩樹",
         "time": "1:03:41",
-        "rid": null
+        "rid": 7767
       },
       {
         "section": null,
@@ -1121,7 +1121,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "田口　萩太",
         "time": "1:04:03",
-        "rid": null
+        "rid": 7773
       }
     ]
   },
@@ -1154,7 +1154,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "野田　晶斗",
         "time": "1:02:59",
-        "rid": null
+        "rid": 7614
       },
       {
         "section": null,
@@ -1186,7 +1186,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "湯田陽平兵",
         "time": "1:03:57",
-        "rid": null
+        "rid": 7736
       },
       {
         "section": null,
@@ -1259,7 +1259,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "長部虎太郎",
         "time": "1:02:46",
-        "rid": null
+        "rid": 7788
       },
       {
         "section": null,
@@ -1267,7 +1267,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "市川　大世",
         "time": "1:02:59",
-        "rid": null
+        "rid": 7791
       },
       {
         "section": null,
@@ -1283,7 +1283,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "米田　昂太",
         "time": "1:03:13",
-        "rid": null
+        "rid": 7890
       },
       {
         "section": null,
@@ -1291,7 +1291,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "長友　英吾",
         "time": "1:03:45",
-        "rid": null
+        "rid": 7790
       },
       {
         "section": null,
@@ -1340,7 +1340,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "永本　　脩",
         "time": "1:02:19",
-        "rid": null
+        "rid": 7904
       },
       {
         "section": null,
@@ -1348,7 +1348,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "中野　純平",
         "time": "1:02:25",
-        "rid": null
+        "rid": 7907
       },
       {
         "section": null,
@@ -1356,7 +1356,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "南坂　柚汰",
         "time": "1:02:34",
-        "rid": null
+        "rid": 7680
       },
       {
         "section": null,
@@ -1437,7 +1437,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "上田　航大",
         "time": "1:02:35",
-        "rid": null
+        "rid": 7818
       },
       {
         "section": null,
@@ -1445,7 +1445,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "平川　瑠星",
         "time": "1:02:52",
-        "rid": null
+        "rid": 7914
       },
       {
         "section": null,
@@ -1453,7 +1453,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "花井　　創",
         "time": "1:03:09",
-        "rid": null
+        "rid": 7916
       },
       {
         "section": null,
@@ -1461,7 +1461,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "大岩　　蓮",
         "time": "1:03:35",
-        "rid": null
+        "rid": 7825
       },
       {
         "section": null,
@@ -1477,7 +1477,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "新妻　玲旺",
         "time": "1:03:56",
-        "rid": null
+        "rid": 7663
       },
       {
         "section": null,
@@ -1534,7 +1534,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "宮崎　　優",
         "time": "1:01:05",
-        "rid": null
+        "rid": 7724
       },
       {
         "section": null,
@@ -1550,7 +1550,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "内堀　　勇",
         "time": "1:02:49",
-        "rid": null
+        "rid": 7725
       },
       {
         "section": null,
@@ -1558,7 +1558,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "松井　海斗",
         "time": "1:02:55",
-        "rid": null
+        "rid": 7884
       },
       {
         "section": null,
@@ -1566,7 +1566,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "薄根　大河",
         "time": "1:03:05",
-        "rid": null
+        "rid": 7726
       },
       {
         "section": null,
@@ -1631,7 +1631,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "2年",
         "name": "夏見　虹郎",
         "time": "1:02:52",
-        "rid": null
+        "rid": 7925
       },
       {
         "section": null,
@@ -1639,7 +1639,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "佐藤　大和",
         "time": "1:03:12",
-        "rid": null
+        "rid": 7781
       },
       {
         "section": null,
@@ -1647,7 +1647,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "荻野　桂輔",
         "time": "1:03:49",
-        "rid": null
+        "rid": 7923
       },
       {
         "section": null,
@@ -1663,7 +1663,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "山上　勇希",
         "time": "1:04:01",
-        "rid": null
+        "rid": 7924
       },
       {
         "section": null,
@@ -1736,7 +1736,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "和田　瑛登",
         "time": "1:02:48",
-        "rid": null
+        "rid": 7701
       },
       {
         "section": null,
@@ -1744,7 +1744,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "松岡　一星",
         "time": "1:02:52",
-        "rid": null
+        "rid": 7899
       },
       {
         "section": null,
@@ -1752,7 +1752,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "占部　大和",
         "time": "1:03:10",
-        "rid": null
+        "rid": 7705
       },
       {
         "section": null,
@@ -1825,7 +1825,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "前田　和摩",
         "time": "1:01:57",
-        "rid": null
+        "rid": 7687
       },
       {
         "section": null,
@@ -1833,7 +1833,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "2年",
         "name": "内田　温規",
         "time": "1:02:48",
-        "rid": null
+        "rid": 7910
       },
       {
         "section": null,
@@ -1841,7 +1841,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "植月　俊太",
         "time": "1:03:12",
-        "rid": null
+        "rid": 7686
       },
       {
         "section": null,
@@ -1849,7 +1849,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "菅野　優空",
         "time": "1:03:13",
-        "rid": null
+        "rid": 7912
       },
       {
         "section": null,
@@ -1857,7 +1857,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "菅原　匠人",
         "time": "1:03:15",
-        "rid": null
+        "rid": 7911
       },
       {
         "section": null,
@@ -1930,7 +1930,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "3年",
         "name": "松浦　輝仁",
         "time": "1:03:03",
-        "rid": null
+        "rid": 7918
       },
       {
         "section": null,
@@ -1954,7 +1954,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "2年",
         "name": "上田　翔大",
         "time": "1:03:36",
-        "rid": null
+        "rid": 7919
       },
       {
         "section": null,
@@ -1986,7 +1986,7 @@ export const ENTRY_TEAMS: EntryTeam[] = [
         "grade": "4年",
         "name": "棟方　一楽",
         "time": "1:03:57",
-        "rid": null
+        "rid": 7755
       },
       {
         "section": null,
