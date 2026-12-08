@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { HISTORY_EDITIONS, HISTORY_UNIVERSITIES } from '../data/history-teams'
 import { SECTIONS } from '../data/race'
 import type { RosterRunner } from '../data/rosters'
+import { PLAYER_PHOTOS } from '../data/player-photos'
 import { useContent } from '../i18n/useContent'
 
 export type PlayerTarget = {
@@ -112,8 +113,8 @@ export default function PlayerProfile({
 
   const base = import.meta.env.BASE_URL
   const fallback = `${base}${PHOTOS[fallbackRank(target.rid, name || 'runner')]}`
-  const photoSrc =
-    photoOk && target.rid ? `${base}players/${target.rid}.jpg` : fallback
+  const hasPortrait = photoOk && target.rid !== null && PLAYER_PHOTOS.has(target.rid)
+  const photoSrc = hasPortrait ? `${base}players/${target.rid}.jpg` : fallback
 
   return (
     <div className="player" role="dialog" aria-modal="true" aria-labelledby="player-name">

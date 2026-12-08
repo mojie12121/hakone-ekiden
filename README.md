@@ -157,4 +157,5 @@ npm run data:rosters   # 全大会の区間エントリー（選手）のみ更�
   選手写真は取得していません。プロフィールの写真は **Unsplash License** の実写素材
   （`public/photos/`）をイメージとして使用しています（本人の写真ではありません）。
 - 本人写真を表示したい場合は `public/players/<選手ID>.jpg` を置いてください。
-  読み込みに失敗した場合のみイメージ写真にフォールバックします。
+  ビルド時に `scripts/player-photos.mjs` が写真の有無を走査して `src/data/player-photos.ts` を生成し、
+  存在する写真だけを読み込むため、404 リクエストは発生しません（`npm run build` の prebuild で自動実行）。
