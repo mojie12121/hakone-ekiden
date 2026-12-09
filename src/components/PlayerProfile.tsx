@@ -125,14 +125,27 @@ export default function PlayerProfile({
           ×
         </button>
 
-        <div className="player__head">
-          <img
-            className="player__photo"
-            src={photoSrc}
-            alt=""
-            onError={() => setPhotoOk(false)}
-            loading="lazy"
-          />
+        <div className={`player__head${hasPortrait ? ' has-portrait' : ''}`}>
+          {hasPortrait ? (
+            <div className="player__portrait">
+              <img
+                className="player__portrait-img"
+                src={photoSrc}
+                alt=""
+                onError={() => setPhotoOk(false)}
+                loading="lazy"
+              />
+              <span className="player__photo-credit">{t.photoCredit}</span>
+            </div>
+          ) : (
+            <img
+              className="player__photo"
+              src={photoSrc}
+              alt=""
+              onError={() => setPhotoOk(false)}
+              loading="lazy"
+            />
+          )}
           <div className="player__head-body">
             <p className="player__kicker">{t.kicker}</p>
             <h2 className="player__name" id="player-name">
@@ -234,8 +247,8 @@ export default function PlayerProfile({
               )}
 
               <p className="note">
-                {t.photoNote}
-                {target.rid ? `　${t.photoHint}` : ''}
+                {hasPortrait ? t.photoNoteReal : t.photoNote}
+                {!hasPortrait && target.rid ? `　${t.photoHint}` : ''}
               </p>
 
               {target.rid ? (

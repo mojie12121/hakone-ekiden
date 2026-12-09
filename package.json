@@ -12,7 +12,8 @@
     "data": "python scripts/scrape_history.py && python scripts/scrape_rosters.py && python scripts/scrape_entries.py",
     "data:entries": "python scripts/scrape_entries.py",
     "data:history": "python scripts/scrape_history.py",
-    "data:rosters": "python scripts/scrape_rosters.py"
+    "data:rosters": "python scripts/scrape_rosters.py",
+    "data:player-photos": "node scripts/fetch-player-photos.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -1581,6 +1581,61 @@ tr.is-win th {
   opacity: 0.62;
 }
 
+/* 本人写真がある場合は、左に縦長ポートレート・右に氏名を置く */
+.player__head.has-portrait {
+  display: flex;
+  align-items: stretch;
+  height: 196px;
+  background: linear-gradient(120deg, #08243a 0%, #0e3651 56%, #08243a 100%);
+}
+
+.player__portrait {
+  position: relative;
+  flex: 0 0 158px;
+  overflow: hidden;
+  background: #061c2d;
+}
+
+.player__portrait-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.player__portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 58%, rgba(8, 36, 58, 0.9));
+  pointer-events: none;
+}
+
+.player__photo-credit {
+  position: absolute;
+  z-index: 1;
+  left: 7px;
+  bottom: 7px;
+  padding: 2px 5px;
+  font-size: 9px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(4, 20, 33, 0.45);
+}
+
+.player__head.has-portrait .player__head-body {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px 22px 20px;
+  background: none;
+}
+
 .player__head-body {
   position: absolute;
   inset: auto 0 0 0;
@@ -2302,6 +2357,18 @@ body.is-player-open {
     height: 170px;
   }
 
+  .player__head.has-portrait {
+    height: 164px;
+  }
+
+  .player__portrait {
+    flex-basis: 124px;
+  }
+
+  .player__head.has-portrait .player__head-body {
+    padding: 12px 14px 14px;
+  }
+
   .player__name {
     font-size: 22px;
   }
@@ -2518,6 +2585,18 @@ body.is-player-open {
 
   .player__head {
     height: 160px;
+  }
+
+  .player__head.has-portrait {
+    height: 150px;
+  }
+
+  .player__portrait {
+    flex-basis: 112px;
+  }
+
+  .player__head.has-portrait .player__head-body {
+    padding: 10px 12px 12px;
   }
 
   .player__body {
