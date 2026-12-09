@@ -31,8 +31,9 @@ export default function App() {
   }, [lang, ui])
 
   useEffect(() => {
-    const match = window.location.hash.match(/^#player-(\d+)$/)
-    if (match) {
+    const openFromHash = () => {
+      const match = window.location.hash.match(/^#player-(\d+)$/)
+      if (!match) return
       setPlayer({
         rid: Number(match[1]),
         name: '',
@@ -44,6 +45,9 @@ export default function App() {
         rank: null,
       })
     }
+    openFromHash()
+    window.addEventListener('hashchange', openFromHash)
+    return () => window.removeEventListener('hashchange', openFromHash)
   }, [])
 
   useEffect(() => {

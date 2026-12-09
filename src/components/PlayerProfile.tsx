@@ -139,12 +139,16 @@ export default function PlayerProfile({
               {name || t.missing}
             </h2>
             <p className="player__meta">
-              {university}
-              {grade > 0 && `　${ui.historyTeams.grade(grade)}`}
-              {editionNo > 0 && `　${ui.historyTeams.editionShort(editionNo)}`}
-              {section !== null && `　${section}${lang === 'ja' ? '区' : '区'}`}
-              {time && `　${time}`}
-              {rank !== null && `　${t.careerTh[5]} ${rank}`}
+              {university && <span>{university}</span>}
+              {grade > 0 && <span>{ui.historyTeams.grade(grade)}</span>}
+              {editionNo > 0 && <span>{ui.historyTeams.editionShort(editionNo)}</span>}
+              {section !== null && <span>{ui.secName(section)}</span>}
+              {time && <span>{time}</span>}
+              {rank !== null && (
+                <span>
+                  {t.careerTh[5]} {rank}
+                </span>
+              )}
             </p>
           </div>
         </div>

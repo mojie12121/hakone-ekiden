@@ -82,7 +82,6 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
             </tbody>
           </table>
         </div>
-        <p className="note note--inbox sp-only">{ui.sections.spOnly}</p>
       </div>
 
       <div className="box" id="entry-roster">

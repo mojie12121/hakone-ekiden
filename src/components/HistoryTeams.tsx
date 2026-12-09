@@ -173,7 +173,6 @@ export default function HistoryTeams({
             </tbody>
           </table>
         </div>
-        <p className="note note--inbox sp-only">{ui.sections.spOnly}</p>
       </div>
 
       {openUni !== null && openEdition !== null && (
@@ -267,8 +266,7 @@ export default function HistoryTeams({
               </table>
             </div>
           )}
-          <p className="note note--inbox sp-only">{ui.sections.spOnly}</p>
-        </div>
+          </div>
       )}
 
       <div className="box">
@@ -355,7 +353,6 @@ export default function HistoryTeams({
             </tbody>
           </table>
         </div>
-        <p className="note note--inbox sp-only">{ui.sections.spOnly}</p>
       </div>
 
       <p className="note">{t.note}</p>

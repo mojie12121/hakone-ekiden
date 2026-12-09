@@ -58,13 +58,7 @@ export default function Sections({ onSelect }: Props) {
         </table>
       </div>
 
-      <p className="note">
-        <span className="sp-only">
-          {ui.sections.spOnly}
-          <br />
-        </span>
-        {ui.sections.note}
-      </p>
+      <p className="note">{ui.sections.note}</p>
     </section>
   )
 }

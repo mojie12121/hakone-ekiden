@@ -1577,6 +1577,7 @@ tr.is-win th {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 35%;
   opacity: 0.62;
 }
 
@@ -1601,6 +1602,9 @@ tr.is-win th {
 }
 
 .player__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
   font-size: 12px;
   color: #dbe8f3;
 }
@@ -2207,7 +2211,7 @@ body.is-player-open {
   }
 
   .table {
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .table th,
@@ -2215,36 +2219,73 @@ body.is-player-open {
     padding: 5px 6px;
   }
 
-  .table--sections {
-    min-width: 560px;
-  }
-
-  .table--splits {
-    min-width: 460px;
-  }
-
-  .table--entry {
-    min-width: 520px;
-  }
-
-  .table--roster {
-    min-width: 440px;
-  }
-
-  .table--editions {
-    min-width: 560px;
-  }
-
-  .table--uni {
-    min-width: 420px;
-  }
-
-  .table--eroster {
-    min-width: 540px;
-  }
-
+  /* 横スクロールをなくすため、優先度の低い列を省く */
+  .table--sections,
+  .table--splits,
+  .table--entry,
+  .table--roster,
+  .table--editions,
+  .table--uni,
+  .table--eroster,
   .table--career {
-    min-width: 560px;
+    min-width: 0;
+  }
+
+  .table--sections th:nth-child(3),
+  .table--sections td:nth-child(3),
+  .table--entry th:nth-child(5),
+  .table--entry td:nth-child(5),
+  .table--entry th:nth-child(6),
+  .table--entry td:nth-child(6),
+  .table--editions th:nth-child(4),
+  .table--editions td:nth-child(4),
+  .table--editions th:nth-child(5),
+  .table--editions td:nth-child(5),
+  .table--uni th:nth-child(2),
+  .table--uni td:nth-child(2),
+  .table--splits th:nth-child(2),
+  .table--splits td:nth-child(2),
+  .table--splits th:nth-child(4),
+  .table--splits td:nth-child(4),
+  .table--splits th:nth-child(6),
+  .table--splits td:nth-child(6),
+  .table--roster th:nth-child(2),
+  .table--roster td:nth-child(2),
+  .table--eroster th:nth-child(2),
+  .table--eroster td:nth-child(2),
+  .table--career th:nth-child(2),
+  .table--career td:nth-child(2),
+  .table--career th:nth-child(3),
+  .table--career td:nth-child(3) {
+    display: none;
+  }
+
+  /* 区間一覧は「区間」列を1行に収める */
+  .table--sections th:nth-child(1),
+  .table--sections td:nth-child(1) {
+    width: 88px;
+    white-space: nowrap;
+  }
+
+  .table--sections th:nth-child(2),
+  .table--sections td:nth-child(2) {
+    width: 54px;
+  }
+
+  .table--sections th:nth-child(5),
+  .table--sections td:nth-child(5) {
+    width: 52px;
+  }
+
+  /* 長い大学別履歴は表ヘッダーを固定 */
+  .table--uni thead th {
+    position: sticky;
+    top: 45px;
+    z-index: 2;
+  }
+
+  .table-scroll:has(> .table--uni) {
+    overflow: visible;
   }
 
   .player {
@@ -2343,6 +2384,165 @@ body.is-player-open {
   }
 }
 
+@media (max-width: 760px) {
+  /* ヘッダーを軽くして本文の可視領域を広げる */
+  .header__inner {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 8px;
+  }
+
+  .logo__text strong {
+    font-size: 18px;
+  }
+
+  .logo__text small {
+    font-size: 8.5px;
+  }
+
+  .logo__mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .header__event {
+    padding: 3px 8px;
+  }
+
+  .header__event-label {
+    font-size: 9.5px;
+  }
+
+  .header__event-date {
+    font-size: 10.5px;
+  }
+
+  .header__event-count {
+    font-size: 9.5px;
+  }
+
+  .header__event-count b {
+    font-size: 12px;
+  }
+
+  .global-nav a {
+    height: 42px;
+  }
+
+  /* 余白を詰めて情報を多く見せる */
+  .sec {
+    margin-top: 22px;
+  }
+
+  .sec-title {
+    margin-bottom: 10px;
+  }
+
+  .lead {
+    margin-bottom: 10px;
+    font-size: 12.5px;
+  }
+
+  .box__head {
+    padding: 5px 8px;
+  }
+
+  .box__body {
+    padding: 10px;
+  }
+
+  .box__body--fig {
+    padding: 8px 8px 6px;
+  }
+
+  .banner__inner {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .banner__title {
+    font-size: 25px;
+  }
+
+  .banner__lead {
+    font-size: 12px;
+  }
+
+  .banner__actions a {
+    padding: 7px 12px;
+  }
+
+  .banner__count b {
+    font-size: 30px;
+  }
+
+  .topics {
+    margin-bottom: 18px;
+  }
+
+  /* タップしやすい大きさに */
+  .side-nav button {
+    min-height: 38px;
+  }
+
+  .chip {
+    min-height: 32px;
+  }
+
+  .link-team {
+    padding: 3px 0;
+  }
+
+  .team-picker {
+    gap: 6px 8px;
+  }
+
+  .team-picker select {
+    width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .team-picker__link {
+    margin-left: 0;
+  }
+
+  /* 選手プロフィール */
+  .player__close {
+    top: 6px;
+    right: 6px;
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .player__head {
+    height: 160px;
+  }
+
+  .player__body {
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .player__stats {
+    gap: 6px;
+  }
+
+  .player__stat dd {
+    font-size: 16px;
+  }
+
+  /* 固定ボタンはセーフエリアを避ける */
+  .pagetop {
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .footer__copy {
+    padding-bottom: calc(7px + env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-width: 620px) {
   .detail__side {
     grid-template-columns: minmax(0, 1fr);
@@ -2352,6 +2552,15 @@ body.is-player-open {
 @media (max-width: 420px) {
   .banner__stats {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .table {
+    font-size: 11.5px;
+  }
+
+  .table th,
+  .table td {
+    padding: 4px 5px;
   }
 
   .tabs__label {
