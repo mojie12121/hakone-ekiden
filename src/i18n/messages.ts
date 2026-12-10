@@ -31,6 +31,7 @@ const ja = {
   dateRange: (year: number, weekday: string) => `${year}年1月2日（${weekday}）・3日`,
   daysUntil: (days: number) => `開催まで ${days} 日`,
   daysUnit: '日',
+  raceInProgress: '開催中',
   crumb: ['ホーム', '大会情報', '箱根駅伝'],
   hero: {
     kicker: '東京箱根間往復大学駅伝競走',
@@ -39,6 +40,7 @@ const ja = {
     ctaCourse: 'コースを見る',
     ctaPace: 'タイムを予測する',
     countLabel: '開幕まで',
+    countLabelDuring: '大会開催中',
     stats: [
       { value: '217.1', unit: 'km', label: '総距離' },
       { value: '10', unit: '区間', label: '往路5・復路5' },
@@ -46,7 +48,7 @@ const ja = {
       { value: '2', unit: '日間', label: '1月2日・3日' },
     ],
     topicsHead: '新着情報',
-    updated: '2026.12.08 更新',
+    updated: (date: string) => `${date} 更新`,
     topics: [
       '第103回大会の情報を更新しました',
       'コース標高図（10区間）を公開しました',
@@ -69,8 +71,8 @@ const ja = {
       {
         no: '01',
         title: '山の神',
-        meta: '5区 20.8km／標高差 約810m',
-        body: '小田原から芦ノ湖へ、20.8kmで約800mを登る往路の天王山。ここを走る選手は「山の神」と呼ばれる。',
+        meta: '5区 20.8km／標高差 約870m',
+        body: '小田原から芦ノ湖へ、20.8kmで約870mを登る往路の天王山。ここを走る選手は「山の神」と呼ばれる。',
       },
       {
         no: '02',
@@ -145,8 +147,9 @@ const ja = {
   },
   entry: {
     heading: '出場校・選手',
-    lead: '第103回大会に出走する21チームの一覧と、各校のメンバー。大学名から選手を確認できます。',
-    teamsHead: '第103回大会（2027年）出場校',
+    lead: (edition: number) =>
+      `第${edition}回大会に出走する21チームの一覧と、各校のメンバー。大学名から選手を確認できます。`,
+    teamsHead: (edition: number, year: number) => `第${edition}回大会（${year}年）出場校`,
     teamsCaption: '表5　出場校一覧（シード10・予選会10・連合1）',
     th: ['区分', '大学', '前回順位', '予選会順位', '出場回数', '優勝回数'],
     cat: { seed: 'シード', qualifier: '予選会', union: '連合' },
@@ -164,15 +167,9 @@ const ja = {
     wins: '優勝回数',
     times: '回',
     official: '公式サイトで見る',
-    pending:
-      '※ 第103回大会のチームエントリー（16名）と区間エントリーは、公式サイトで12月中旬以降に公開されます。公開後に本サイトのデータを更新します。',
+    pending: (edition: number) =>
+      `※ 第${edition}回大会のチームエントリー（16名）と区間エントリーは、公式サイトで12月中旬以降に公開されます。公開後に本サイトのデータを更新します。`,
     sourceHead: '出典',
-    sources: [
-      '第102回 大会結果',
-      '第102回 出場選手リスト',
-      '第103回 予選会 チーム成績',
-      '第103回 予選会 総合結果',
-    ],
     fetched: '取得日',
     ref: '参考',
     none: '—',
@@ -203,7 +200,8 @@ const ja = {
   },
   historyTeams: {
     heading: '歴代の出場校',
-    lead: '第1回（1920年）から第102回（2026年）までの出場校を、大会別・大学別にたどれます。校名をクリックすると、その大会の選手・区間タイム・区間順位を表示します。',
+    lead: (firstEdition: number, firstYear: number, lastEdition: number, lastYear: number) =>
+      `第${firstEdition}回（${firstYear}年）から第${lastEdition}回（${lastYear}年）までの出場校を、大会別・大学別にたどれます。校名をクリックすると、その大会の選手・区間タイム・区間順位を表示します。`,
     editionHead: '大会別 出場校',
     editionNote: (editions: number, teams: number) => `全${editions}大会・${teams}チーム`,
     editionSelect: '大会を選択',
@@ -341,6 +339,7 @@ const zh: Messages = {
   dateRange: (year: number, weekday: string) => `${year}年1月2日（${weekday}）·3日`,
   daysUntil: (days: number) => `距离开赛还有 ${days} 天`,
   daysUnit: '天',
+  raceInProgress: '进行中',
   crumb: ['首页', '大会信息', '箱根驿传'],
   hero: {
     kicker: '东京箱根间往复大学驿传竞走',
@@ -349,6 +348,7 @@ const zh: Messages = {
     ctaCourse: '查看路线',
     ctaPace: '预测时间',
     countLabel: '距离开赛',
+    countLabelDuring: '大会进行中',
     stats: [
       { value: '217.1', unit: 'km', label: '总距离' },
       { value: '10', unit: '区间', label: '往路5·复路5' },
@@ -356,7 +356,7 @@ const zh: Messages = {
       { value: '2', unit: '天', label: '1月2日·3日' },
     ],
     topicsHead: '最新消息',
-    updated: '2026.12.08 更新',
+    updated: (date: string) => `${date} 更新`,
     topics: [
       '更新了第103届大会的信息',
       '公开了路线海拔图（10个区间）',
@@ -379,8 +379,8 @@ const zh: Messages = {
       {
         no: '01',
         title: '山神',
-        meta: '5区 20.8km／海拔差 约810m',
-        body: '从小田原到芦之湖，20.8km爬升约800m，是往路的决胜区间。跑这里的选手被称为“山神”。',
+        meta: '5区 20.8km／海拔差 约870m',
+        body: '从小田原到芦之湖，20.8km爬升约870m，是往路的决胜区间。跑这里的选手被称为“山神”。',
       },
       {
         no: '02',
@@ -455,8 +455,9 @@ const zh: Messages = {
   },
   entry: {
     heading: '出场校与选手',
-    lead: '第103届大会出场的21支队伍一览，以及各校参赛名单。可从校名直接查看选手。',
-    teamsHead: '第103届大会（2027年）出场校',
+    lead: (edition: number) =>
+      `第${edition}届大会出场的21支队伍一览，以及各校参赛名单。可从校名直接查看选手。`,
+    teamsHead: (edition: number, year: number) => `第${edition}届大会（${year}年）出场校`,
     teamsCaption: '表5　出场校一览（种子10·预选赛10·联队1）',
     th: ['类别', '大学', '上届名次', '预选赛名次', '出场次数', '夺冠次数'],
     cat: { seed: '种子', qualifier: '预选赛', union: '联队' },
@@ -474,15 +475,9 @@ const zh: Messages = {
     wins: '夺冠次数',
     times: '次',
     official: '在官网查看',
-    pending:
-      '※ 第103届大会的16人报名名单与区间名单，将在官网于12月中旬以后公布。公布后本站会更新数据。',
+    pending: (edition: number) =>
+      `※ 第${edition}届大会的16人报名名单与区间名单，将在官网于12月中旬以后公布。公布后本站会更新数据。`,
     sourceHead: '来源',
-    sources: [
-      '第102届 大会成绩',
-      '第102届 出场选手名单',
-      '第103届 预选赛 团队成绩',
-      '第103届 预选赛 综合成绩',
-    ],
     fetched: '取得日期',
     ref: '参考',
     none: '—',
@@ -513,7 +508,8 @@ const zh: Messages = {
   },
   historyTeams: {
     heading: '历届出场校',
-    lead: '可从上届到第1届（1920年），按大会或按大学查看历届出场学校。点击校名即可查看该届的选手、区间成绩与区间名次。',
+    lead: (firstEdition: number, firstYear: number, lastEdition: number, lastYear: number) =>
+      `可从第${firstEdition}届（${firstYear}年）到第${lastEdition}届（${lastYear}年），按大会或按大学查看历届出场学校。点击校名即可查看该届的选手、区间成绩与区间名次。`,
     editionHead: '按大会查看出场校',
     editionNote: (editions: number, teams: number) => `共${editions}届大会·${teams}支队伍`,
     editionSelect: '选择大会',

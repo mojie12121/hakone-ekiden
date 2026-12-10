@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
 import About from './components/About'
@@ -9,25 +9,39 @@ import Teams from './components/Teams'
 import Entry from './components/Entry'
 import Glossary from './components/Glossary'
 import History from './components/History'
-import HistoryTeams from './components/HistoryTeams'
 import Faq from './components/Faq'
 import Sidebar from './components/Sidebar'
 import Footer from './components/Footer'
 import PageTop from './components/PageTop'
-import PlayerProfile, { type PlayerTarget } from './components/PlayerProfile'
+import type { PlayerTarget } from './components/PlayerProfile'
 import { useContent } from './i18n/useContent'
 import './App.css'
+
+const HistoryTeams = lazy(() => import('./components/HistoryTeams'))
+const PlayerProfile = lazy(() => import('./components/PlayerProfile'))
 
 export default function App() {
   const { ui, lang } = useContent()
   const [selected, setSelected] = useState(5)
   const [player, setPlayer] = useState<PlayerTarget | null>(null)
+  const closePlayer = useCallback(() => setPlayer(null), [])
 
   useEffect(() => {
     document.documentElement.lang = lang === 'ja' ? 'ja' : 'zh-CN'
     document.title = ui.title
     const meta = document.querySelector('meta[name="description"]')
     if (meta) meta.setAttribute('content', ui.description)
+
+    const social: [string, string][] = [
+      ['meta[property="og:title"]', ui.title],
+      ['meta[property="og:description"]', ui.description],
+      ['meta[name="twitter:title"]', ui.title],
+      ['meta[name="twitter:description"]', ui.description],
+      ['meta[property="og:locale"]', lang === 'ja' ? 'ja_JP' : 'zh_CN'],
+    ]
+    for (const [selector, content] of social) {
+      document.querySelector(selector)?.setAttribute('content', content)
+    }
   }, [lang, ui])
 
   useEffect(() => {
@@ -52,7 +66,7 @@ export default function App() {
 
   useEffect(() => {
     if (player?.rid) {
-      history.replaceState(null, '', `#player-${player.rid}`)
+      history.replaceState(null, '', `${window.location.pathname}${window.location.search}#player-${player.rid}`)
     } else if (/^#player-/.test(window.location.hash)) {
       history.replaceState(null, '', window.location.pathname + window.location.search)
     }
@@ -89,7 +103,15 @@ export default function App() {
               <Entry onOpenPlayer={setPlayer} />
               <Glossary />
               <History />
-              <HistoryTeams onOpenPlayer={setPlayer} />
+              <Suspense
+                fallback={
+                  <section className="sec" id="history-teams">
+                    <p className="note">{ui.historyTeams.loading}</p>
+                  </section>
+                }
+              >
+                <HistoryTeams onOpenPlayer={setPlayer} />
+              </Suspense>
               <Faq />
             </div>
 
@@ -100,7 +122,11 @@ export default function App() {
 
       <Footer />
       <PageTop />
-      <PlayerProfile target={player} onClose={() => setPlayer(null)} />
+      {player && (
+        <Suspense fallback={null}>
+          <PlayerProfile target={player} onClose={closePlayer} />
+        </Suspense>
+      )}
     </>
   )
 }

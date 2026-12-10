@@ -8,6 +8,7 @@ import {
   type HistoryTeamRow,
 } from '../data/history-teams'
 import type { RosterRunner } from '../data/rosters'
+import { isUnknownRunnerName } from '../lib/names'
 import { useContent } from '../i18n/useContent'
 import type { PlayerTarget } from './PlayerProfile'
 
@@ -30,6 +31,9 @@ export default function HistoryTeams({
 
   const nameOf = (index: number) =>
     lang === 'ja' ? HISTORY_UNIVERSITIES[index].ja : HISTORY_UNIVERSITIES[index].zh
+
+  const latestEdition = HISTORY_EDITIONS[0]
+  const oldestEdition = HISTORY_EDITIONS[HISTORY_EDITIONS.length - 1]
 
   const edition = HISTORY_EDITIONS.find((item) => item.no === editionNo) ?? HISTORY_EDITIONS[0]
   const winner = edition.teams.find((row) => row.r === '1')
@@ -84,7 +88,9 @@ export default function HistoryTeams({
     <section className="sec" id="history-teams">
       <SectionHeading title={t.heading} en="ALL EDITIONS" />
 
-      <p className="lead">{t.lead}</p>
+      <p className="lead">
+        {t.lead(oldestEdition.no, oldestEdition.year, latestEdition.no, latestEdition.year)}
+      </p>
 
       <div className="box">
         <div className="box__head">
@@ -234,24 +240,28 @@ export default function HistoryTeams({
                         <td className="cell-num">{runner[0]}</td>
                         <td>{runner[1] > 0 ? t.grade(runner[1]) : t.missing}</td>
                         <th scope="row">
-                          <button
-                            type="button"
-                            className="link-team"
-                            onClick={() =>
-                              onOpenPlayer({
-                                rid: runner[4],
-                                name: runner[2],
-                                grade: runner[1] > 0 ? String(runner[1]) : '',
-                                university: nameOf(openUni as number),
-                                edition: openEdition as number,
-                                section: runner[0],
-                                time: runner[3] !== null ? t.duration(runner[3]) : t.missing,
-                                rank: runner[5],
-                              })
-                            }
-                          >
-                            {runner[2]}
-                          </button>
+                          {isUnknownRunnerName(runner[2]) ? (
+                            <span>{t.missing}</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="link-team"
+                              onClick={() =>
+                                onOpenPlayer({
+                                  rid: runner[4],
+                                  name: runner[2],
+                                  grade: runner[1] > 0 ? String(runner[1]) : '',
+                                  university: nameOf(openUni as number),
+                                  edition: openEdition as number,
+                                  section: runner[0],
+                                  time: runner[3] !== null ? t.duration(runner[3]) : t.missing,
+                                  rank: runner[5],
+                                })
+                              }
+                            >
+                              {runner[2]}
+                            </button>
+                          )}
                         </th>
                         <td className="cell-num">
                           {runner[3] !== null ? t.duration(runner[3]) : t.missing}

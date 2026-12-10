@@ -3,6 +3,7 @@ import { HISTORY_EDITIONS, HISTORY_UNIVERSITIES } from '../data/history-teams'
 import { SECTIONS } from '../data/race'
 import type { RosterRunner } from '../data/rosters'
 import { PLAYER_PHOTOS } from '../data/player-photos'
+import { isUnknownRunnerName } from '../lib/names'
 import { useContent } from '../i18n/useContent'
 
 export type PlayerTarget = {
@@ -31,8 +32,9 @@ export default function PlayerProfile({
   const { ui, lang } = useContent()
   const t = ui.player
   const [rosters, setRosters] = useState<RosterMap | null>(null)
-  const [photoOk, setPhotoOk] = useState(true)
+  const [photoFailedFor, setPhotoFailedFor] = useState<number | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!target?.rid || rosters) return
@@ -48,20 +50,47 @@ export default function PlayerProfile({
   }, [target, rosters])
 
   useEffect(() => {
-    setPhotoOk(true)
-  }, [target?.rid])
-
-  useEffect(() => {
     if (!target) return
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const background = Array.from(
+      document.querySelectorAll<HTMLElement>('header, main, footer, .pagetop'),
+    )
+    background.forEach((element) => element.setAttribute('inert', ''))
+
+    const focusable = () =>
+      Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0)
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const items = focusable()
+      if (items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
+
     document.addEventListener('keydown', onKey)
     document.body.classList.add('is-player-open')
     closeRef.current?.focus()
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.classList.remove('is-player-open')
+      background.forEach((element) => element.removeAttribute('inert'))
+      previous?.focus()
     }
   }, [target, onClose])
 
@@ -90,7 +119,8 @@ export default function PlayerProfile({
     return Math.abs(seed) % PHOTOS.length
   }
 
-  const name = latest ? latest.r[2] : target.name
+  const rawName = latest ? latest.r[2] : target.name
+  const name = isUnknownRunnerName(rawName) ? t.missing : rawName
   const university = latest ? uniName(latest.u) : target.university
   const editionNo = latest ? latest.no : target.edition
   const section = latest ? latest.r[0] : target.section
@@ -113,14 +143,15 @@ export default function PlayerProfile({
 
   const base = import.meta.env.BASE_URL
   const fallback = `${base}${PHOTOS[fallbackRank(target.rid, name || 'runner')]}`
-  const hasPortrait = photoOk && target.rid !== null && PLAYER_PHOTOS.has(target.rid)
+  const hasPortrait =
+    target.rid !== null && PLAYER_PHOTOS.has(target.rid) && photoFailedFor !== target.rid
   const photoSrc = hasPortrait ? `${base}players/${target.rid}.jpg` : fallback
 
   return (
     <div className="player" role="dialog" aria-modal="true" aria-labelledby="player-name">
       <button type="button" className="player__backdrop" aria-label={t.close} onClick={onClose} />
 
-      <div className="player__panel">
+      <div className="player__panel" ref={panelRef}>
         <button type="button" className="player__close" onClick={onClose} ref={closeRef} aria-label={t.close}>
           ×
         </button>
@@ -132,7 +163,7 @@ export default function PlayerProfile({
                 className="player__portrait-img"
                 src={photoSrc}
                 alt=""
-                onError={() => setPhotoOk(false)}
+                onError={() => setPhotoFailedFor(target.rid)}
                 loading="lazy"
               />
               <span className="player__photo-credit">{t.photoCredit}</span>
@@ -142,7 +173,7 @@ export default function PlayerProfile({
               className="player__photo"
               src={photoSrc}
               alt=""
-              onError={() => setPhotoOk(false)}
+              onError={() => setPhotoFailedFor(target.rid)}
               loading="lazy"
             />
           )}

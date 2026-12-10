@@ -25,3 +25,6 @@ dist-ssr
 
 # scraper cache
 scripts/.cache/
+
+# local browser verification artifacts
+.playwright-mcp/

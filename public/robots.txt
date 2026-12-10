@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mojie12121.github.io/hakone-ekiden/sitemap.xml

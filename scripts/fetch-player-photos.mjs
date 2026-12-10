@@ -2,17 +2,20 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 
-// 日本テレビ「箱根駅伝」番組公式サイトの第102回 出場校&選手一覧から
+// 日本テレビ「箱根駅伝」番組公式サイトの出場校&選手一覧から
 // 選手肖像を取得し、public/players/<選手ID>.jpg として保存する。
 //
-// - 第102回を走った選手（rosterSource: race102）は「大学 + 区間」で照合
-// - 第103回予選会のメンバー（rosterSource: yosen103）は「大学 + 氏名」で照合
+// - 区間エントリーの選手（rosterSource: race<届数>）は「大学 + 区間」で照合
+// - 予選会メンバー（rosterSource: yosen<届数>）は「大学 + 氏名」で照合
 // - 写真が見つからない選手は従来どおりイメージ写真（public/photos）を表示する
 
-const TOP = 'https://www.ntv.co.jp/hakone/backnumber/102/team_kukan'
-const CACHE = path.resolve('scripts/.cache/ntv102')
+const CONFIG = JSON.parse(fs.readFileSync('src/data/edition.json', 'utf8'))
+const ROSTER_EDITION = CONFIG.rosterEdition
+const TOP = `https://www.ntv.co.jp/hakone/backnumber/${ROSTER_EDITION}/team_kukan`
+const CACHE = path.resolve(`scripts/.cache/ntv${ROSTER_EDITION}`)
 const OUT = path.resolve('public/players')
-const MAP = path.resolve('scripts/.cache/player-photo-map.json')
+const MAP = path.resolve(`scripts/.cache/player-photo-map-${ROSTER_EDITION}.json`)
+const REFRESH = process.argv.includes('--refresh')
 
 // 異体字・旧字体を常用漢字に寄せる（氏名照合用）
 const VARIANTS = {
@@ -63,7 +66,7 @@ const parsePage = (html) => {
 const fetchPage = async (section) => {
   fs.mkdirSync(CACHE, { recursive: true })
   const cacheFile = path.join(CACHE, `${section}.html`)
-  if (fs.existsSync(cacheFile) && fs.statSync(cacheFile).size > 50000) {
+  if (!REFRESH && fs.existsSync(cacheFile) && fs.statSync(cacheFile).size > 50000) {
     return fs.readFileSync(cacheFile, 'utf8')
   }
   const url = `${TOP}/${section}.html`
@@ -138,7 +141,7 @@ const main = async () => {
       }
 
       let runner = null
-      if (team.rosterSource === 'race102' && player.section) {
+      if (team.rosterSource?.startsWith('race') && player.section) {
         runner = byTeamSection.get(`${teamKey}:${player.section}`) ?? null
         if (runner && norm(runner.RUNNER_NAME) !== norm(player.name)) {
           const nameKey = `${teamKey}:${norm(player.name, true)}`

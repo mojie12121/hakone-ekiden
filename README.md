@@ -14,13 +14,15 @@ npm run dev      # 開発サーバー http://localhost:5300
 npm run build    # 本番ビルド（dist/）
 npm run preview  # ビルド結果の確認（http://localhost:5300/hakone-ekiden/）
 npm run lint     # Oxlint
+npm run verify   # 生成データの整合性チェック
+npm run ci       # lint + verify + build
 ```
 
 ## 言語切り替え
 
 - ヘッダー上部のユーティリティバー右（`Language 日本語｜中文`）で切り替えます。
-- 初回アクセス時はブラウザの言語で自動判定（`zh` なら中文）、選択は `localStorage`（`hakone-ekiden-lang`）に保存されます。
-- 切り替えに合わせて `<html lang>`、`<title>`、`meta description` も更新されます。
+- 初回アクセス時は URL の `?lang=zh` / `?lang=ja` を優先し、次に `localStorage`（`hakone-ekiden-lang`）、最後にブラウザの言語で判定します。
+- 切り替えると URL に `?lang=` が付くため、中国語ページをそのまま共有できます。`<html lang>`、`<title>`、`meta description` も更新されます。
 - UI 文言は `src/i18n/messages.ts`、コンテンツ（区間・用語・年表・FAQ・出場枠）の中国語版は
   `src/i18n/content.zh.ts` にまとめてあり、数値は `src/data/race.ts` の1か所で管理します。
 
@@ -47,11 +49,15 @@ npm run lint     # Oxlint
 
 ```
 src/
+├── data/edition.json     大会番号・区間エントリー届数・予選会年の一元設定
+├── data/edition.ts       edition.json を型付きで再輸出
 ├── data/race.ts          区間データ・大会情報・用語・年表
 ├── data/entries.ts       出場校・選手データ（スクレイパーが生成）
 ├── data/history-teams.ts 歴代出場校データ（全102大会・1558チーム）
 ├── data/rosters.ts       区間エントリー選手（全102大会・15,575名／遅延読み込み）
-├── lib/format.ts         タイム整形、次回大会までのカウントダウン
+├── data/updates.ts       新着情報の日付とリンク
+├── lib/format.ts         タイム整形、開催前／開催中／開催後のカウントダウン
+├── lib/names.ts          解析上の氏名不明を判定するヘルパー
 ├── i18n/
 │   ├── LanguageContext.tsx 言語状態（localStorage 保存・自動判定）
 │   ├── messages.ts       UI 文言（日本語 / 中文）
@@ -67,8 +73,9 @@ src/
 │   ├── Teams.tsx         出場枠
 │   ├── Glossary.tsx      用語集
 │   ├── History.tsx       年表
+│   ├── HistoryTeams.tsx  歴代出場校（遅延読み込み）
 │   ├── Faq.tsx           Q&A
-│   ├── PlayerProfile.tsx 選手プロフィール（モーダル／#player-<ID> で直リンク可）
+│   ├── PlayerProfile.tsx 選手プロフィール（遅延読み込み／#player-<ID> で直リンク可）
 │   ├── Sidebar.tsx       サイドバー
 │   ├── Footer.tsx        フッター
 │   ├── PageTop.tsx       ページ先頭へ戻るボタン
@@ -78,10 +85,14 @@ src/
 └── App.css               コンポーネント別スタイル
 
 scripts/scrape_entries.py  公式サイトから出場校・選手データを取得
-scripts/scrape_history.py  公式サイトから第1回〜第102回の出場校データを取得
-scripts/scrape_rosters.py  全大会の区間エントリー（選手・タイム）を取得し区間順位を算出
-scripts/fetch-player-photos.mjs  日本テレビ公式サイトから第102回の選手肖像を取得
+scripts/scrape_history.py  公式サイトから掲載全大会の出場校データを取得
+scripts/scrape_rosters.py  前回大会までの区間エントリー（選手・タイム）を取得し区間順位を算出
+scripts/fetch-player-photos.mjs  日本テレビ公式サイトから区間エントリー届数の選手肖像を取得
+scripts/verify-data.mjs    生成データの件数・順位・写真の有無を検証
 ```
+
+GitHub Actions は `.github/workflows/ci.yml`（lint / verify / build）と
+`.github/workflows/deploy.yml`（GitHub Pages へデプロイ）の2本です。
 
 ## デザインについて
 
@@ -95,46 +106,80 @@ scripts/fetch-player-photos.mjs  日本テレビ公式サイトから第102回�
 ## 出場校・選手データについて
 
 `src/data/entries.ts` は公式サイトから取得した実データで、`scripts/scrape_entries.py` が生成します。
+大会番号と取得元の届数は `src/data/edition.json` に集約しています。
+
+```json
+{
+  "edition": 103,
+  "year": 2027,
+  "entryEdition": 103,
+  "entryYear": 2027,
+  "rosterEdition": 102,
+  "rosterYear": 2026,
+  "yosenYear": 2026
+}
+```
+
+- `edition` / `year`: ヘッダーとカウントダウンの大会。
+- `entryEdition` / `entryYear`: 出場校セクションに表示する大会。次の予選会までは前回のデータを保持できます。
+- `rosterEdition` / `rosterYear`: 区間エントリーの取得元。第103回の発表後は `103` / `2027` に変更します。
+- `yosenYear`: 予選会PDFの保存年（`/_assets/<年>/`）。
 
 ```bash
-npm run data           # 歴代出場校・区間エントリー・第103回出場校をまとめて更新
-npm run data:entries   # 第103回の出場校・選手のみ更新
-npm run data:history   # 第1回〜第102回の歴代出場校のみ更新
-npm run data:rosters   # 全大会の区間エントリー（選手）のみ更新
-npm run data:player-photos  # 第102回の選手肖像を取得して public/players/ に保存
+npm run data           # 歴代出場校・区間エントリー・今回の出場校をまとめて更新し、検証
+npm run data:entries   # 今回の出場校・選手のみ更新
+npm run data:history   # 歴代出場校のみ更新
+npm run data:rosters   # 前回大会までの区間エントリーのみ更新
+npm run data:player-photos              # 選手肖像を取得
+npm run data:player-photos -- --refresh # キャッシュを無視して再取得
+npm run verify         # 生成データの整合性チェック
 ```
 
 ### 取得元（すべて公式サイト）
 
 | データ | 取得元 |
 | --- | --- |
-| 第103回 出場21校 | 第102回 総合順位（上位10校がシード）＋ 第103回予選会 チーム成績（上位10校）＋ 関東学生連合 |
-| 第102回 区間エントリー（10名×21チーム） | 過去の記録「歴代の出場大学の出場選手リスト」 |
+| 今回の出場21校 | 前回大会の総合順位（上位10校がシード）＋ 今回の予選会チーム成績（上位10校）＋ 関東学生連合 |
+| 前回大会の区間エントリー（10名×21チーム） | 過去の記録「歴代の出場大学の出場選手リスト」 |
 | 区間順位 | 過去の記録「大学詳細」の区間成績 |
 | 出場回数・優勝回数 | 過去の記録「大学詳細」の大会履歴を集計 |
-| 予選会通過校のメンバー（10名） | 第103回予選会 総合結果PDF（座標から表を再構成） |
-| 第1回〜第102回の出場校 | 過去の記録「大会（開催年）一覧」→ 各大会の詳細ページ（順位・総合／往路／復路タイム） |
-| 全大会の区間エントリー（15,575名） | 過去の記録「歴代の出場大学の出場選手リスト」（区間・学年・氏名・区間タイム） |
+| 予選会通過校のメンバー（10名） | 今回の予選会 総合結果PDF（座標から表を再構成） |
+| 歴代の出場校 | 過去の記録「大会（開催年）一覧」→ 各大会の詳細ページ（順位・総合／往路／復路タイム） |
+| 区間エントリー（選手・タイム） | 過去の記録「歴代の出場大学の出場選手リスト」（区間・学年・氏名・区間タイム） |
 
 - 予選会メンバーは **10名のタイム合計がチーム総合タイムと完全一致** するものだけを採用（スクリプト内で検証）。
-- 歴代データは全102大会・1558チーム。各大会に順位「1」が必ず1チームだけ存在することをスクリプトで確認済み
+- 歴代データは全102大会・1558チーム。各大会に順位「1」が必ず1チームだけ存在することを `npm run verify` で確認します
   （「参考」は関東学生連合などの参考記録）。
-- 区間順位は区間タイムから算出し、第102回の公式区間順位 **100件すべてと一致** することをスクリプトで照合。
-  同タイムは同順位（競技順位）として扱い、学連選抜は参考記録のため順位の対象外。
-- 選手データ（`rosters.ts` 約460KB）は校名クリック時に動的importで読み込むため、初回表示には影響しません。
+- 区間順位は区間タイムから算出し、前回大会の公式区間順位と照合します。
+  同タイムは同順位（競技順位）として扱い、学連選抜は参考記録のため順位の対象外です。
+- 選手データ（`rosters.ts` 約460KB）は校名クリック時に動的importで読み込みます。
 - 選手名は公式サイトの表記をそのまま使用しています（中国語ページでも氏名は原表記）。
-- スクレイパーのキャッシュは `scripts/.cache/`（git 管理外）。`--offline` でキャッシュのみから再生成できます。
+  古い大会で氏名セルが欠けている場合は「不明」と表示します。
+- スクレイパーのキャッシュは `scripts/.cache/`（git 管理外）。通常実行は URL ごとに再取得し、
+  `--offline` のときだけキャッシュを使います。キャッシュ名には URL のハッシュを含めるため、
+  届数を変えても古いページを誤用しません。
 
 ### 未公開データ
 
 第103回大会のチームエントリー（16名）・区間エントリーは、公式サイトで12月中旬以降に公開されます。
-公開後に `npm run data` を実行すると最新データに更新できます（それまでは「第102回 区間エントリー」「第103回 予選会 メンバー」を表示）。
+公開後は次の順で更新します。
+
+1. `src/data/edition.json` の `rosterEdition` / `rosterYear` を第103回（`103` / `2027`）に変更する。
+2. `npm run data` を実行する。通常実行は最新ページを再取得します。
+3. `npm run verify` と `npm run build` が通ることを確認する。
+
+第103回終了後は `edition` / `year` を第104回（`104` / `2028`）へ進め、`rosterEdition` を `103` にします。
+`entryEdition` は第104回の予選会が終わる10月まで第103回のままにしておくと、開催中の表示と出場校データが矛盾しません。
+
+現在のデータモデルは区間エントリー10名を表示します。チームエントリー16名も掲載する場合は、
+`EntryRunner` に「出走区間なし」の状態を追加し、`Entry.tsx` の表を拡張してください。
 
 
 ## デプロイ（GitHub Pages）
 
 `main` ブランチへの push で GitHub Actions（`.github/workflows/deploy.yml`）が
-ビルドして GitHub Pages に公開します。
+ビルドして GitHub Pages に公開します。同じ push と Pull Request では
+`.github/workflows/ci.yml` が lint・データ検証・ビルドを実行します。
 
 - 公開URL: https://mojie12121.github.io/hakone-ekiden/
 - プロジェクトページのため、本番ビルドのみ `base` を `/hakone-ekiden/` に設定（`vite.config.ts`）。
@@ -155,14 +200,15 @@ npm run data:player-photos  # 第102回の選手肖像を取得して public/pla
 
 ### 写真について
 
-- プロフィール写真は、日本テレビ「箱根駅伝」番組公式サイトの第102回「出場校&選手一覧」に掲載されている
+- プロフィール写真は、日本テレビ「箱根駅伝」番組公式サイトの「出場校&選手一覧」に掲載されている
   選手肖像を取得し、`public/players/<選手ID>.jpg` としてローカルに保存しています（実行時は外部へアクセスしません）。
-- 取得対象は第102回を実際に走った選手（`race102`）と、第103回予選会メンバーのうち第102回にも出走した選手です。
+- 取得元は `src/data/edition.json` の `rosterEdition` に連動します（`backnumber/<rosterEdition>/team_kukan`）。
+  取得対象は区間エントリーの選手（`race<届数>`）と、予選会メンバーのうち同じ選手の写真がある場合（`yosen<届数>`）です。
   現時点で **210名中138名** に本人写真があり、残りはイメージ写真（`public/photos/`）を表示します。
   - `race102` の11チーム（シード10校＋関東学生連合）は、大学＋区間で照合し110名全員の写真を取得。
   - `yosen103` の10チームは、大学＋氏名で照合（異体字を正規化）。第102回と重ならない予選会メンバーは写真なし。
-- 第103回の区間エントリーが公開され、日本テレビ側に選手肖像が追加されたら、
-  `scripts/fetch-player-photos.mjs` の取得元を第103回に切り替えて再実行できます。
+- 第103回の区間エントリーが公開されたら、`edition.json` の `rosterEdition` を `103` に変更し、
+  `npm run data:player-photos -- --refresh` を実行します。キャッシュは `scripts/.cache/ntv<届数>/` に分かれます。
 - 肖像の権利は日本テレビに帰属します。非公式のファンサイトでの選手識別用途として掲載しており、
   権利者からの要請があれば速やかに削除します。
 - 写真の有無はビルド時に `scripts/player-photos.mjs` が走査して `src/data/player-photos.ts` を生成し、

@@ -7,10 +7,11 @@ export default function Nav() {
   const { ui, lang, setLang } = useContent()
   const [active, setActive] = useState('about')
   const navRef = useRef<HTMLDivElement>(null)
-  const { edition, year, days } = nextEdition()
+  const { edition, year, days, phase } = nextEdition()
   const weekday = new Date(year, 0, 2).toLocaleDateString(lang === 'ja' ? 'ja-JP' : 'zh-CN', {
     weekday: 'short',
   })
+  const countLabel = phase === 'during' ? ui.raceInProgress : ui.daysUntil(days)
 
   const links = [
     { id: 'about', label: ui.nav.about },
@@ -107,7 +108,9 @@ export default function Nav() {
           <a className="header__event" href="#about">
             <span className="header__event-label">{ui.edition(edition)}</span>
             <span className="header__event-date">{ui.dateRange(year, weekday)}</span>
-            <span className="header__event-count">{ui.daysUntil(days)}</span>
+            <span className={`header__event-count${phase === 'during' ? ' is-live' : ''}`}>
+              {countLabel}
+            </span>
           </a>
         </div>
       </header>

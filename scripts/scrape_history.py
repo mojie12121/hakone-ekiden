@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""箱根駅伝公式サイト「過去の記録」から、第1回〜第102回の出場校データを取得する。
+"""箱根駅伝公式サイト「過去の記録」から、掲載されている全大会の出場校データを取得する。
 
 取得元: https://www.hakone-ekiden.jp/record/tournaments.php （各大会の詳細ページ）
 
@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -62,13 +63,24 @@ def to_zh(name: str) -> str:
     return "".join(ZH_CHARS.get(ch, ch) for ch in name)
 
 
+def cache_file(url: str, name: str) -> Path:
+    digest = hashlib.sha1(url.encode("utf-8")).hexdigest()[:10]
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-")[:48] or "cache"
+    return CACHE / f"{stem}-{digest}"
+
+
 def fetch(url: str, name: str, offline: bool = False) -> bytes:
     CACHE.mkdir(parents=True, exist_ok=True)
-    path = CACHE / name
-    if path.exists():
-        return path.read_bytes()
+    path = cache_file(url, name)
+    legacy = CACHE / name
     if offline:
+        for candidate in (path, legacy):
+            if candidate.exists():
+                if candidate == legacy and not path.exists():
+                    path.write_bytes(candidate.read_bytes())
+                return path.read_bytes()
         raise SystemExit(f"キャッシュがありません: {name}")
+    # 通常実行は常に再取得する。古いキャッシュを黙って使わない。
     subprocess.run(
         ["curl", "-fsSL", "-m", "40", "-A", UA, url, "-o", str(path)],
         check=True,

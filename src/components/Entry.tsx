@@ -17,7 +17,10 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
 
   const team = ENTRY_TEAMS.find((item) => item.name === selectedName) ?? ENTRY_TEAMS[0]
   const nameOf = (item: EntryTeam) => (lang === 'ja' ? item.name : item.nameZh)
-  const isRaceRoster = team.rosterSource === 'race102'
+  const isRaceRoster = Boolean(team.rosterSource?.startsWith('race'))
+  const sourceEdition = team.rosterSource
+    ? Number(team.rosterSource.replace(/\D/g, ''))
+    : ENTRY_META.edition
 
   const selectTeam = (name: string) => {
     setSelectedName(name)
@@ -28,11 +31,11 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
     <section className="sec" id="entry">
       <SectionHeading title={t.heading} en="ENTRY LIST" />
 
-      <p className="lead">{t.lead}</p>
+      <p className="lead">{t.lead(ENTRY_META.edition)}</p>
 
       <div className="box">
         <div className="box__head">
-          <h2>{t.teamsHead}</h2>
+          <h2>{t.teamsHead(ENTRY_META.edition, ENTRY_META.year)}</h2>
           <span className="box__head-note">
             {t.sourceHead}: 公式サイト
           </span>
@@ -72,7 +75,7 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
                     </button>
                   </th>
                   <td className="cell-num">
-                    {item.rank102 ?? (item.category === 'union' ? t.ref : t.none)}
+                    {item.prevRank ?? (item.category === 'union' ? t.ref : t.none)}
                   </td>
                   <td className="cell-num">{item.yosenRank ?? t.none}</td>
                   <td className="cell-num">{item.appearances ?? t.none}</td>
@@ -88,7 +91,7 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
         <div className="box__head">
           <h2>{t.rosterHead}</h2>
           <span className="box__head-note">
-            {isRaceRoster ? t.rosterRace(ENTRY_META.rosterEdition) : t.rosterYosen(ENTRY_META.edition)}
+            {isRaceRoster ? t.rosterRace(sourceEdition) : t.rosterYosen(sourceEdition)}
           </span>
         </div>
 
@@ -113,11 +116,11 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
               <span className={`cat-mark ${CAT_CLASS[team.category]}`}>{t.cat[team.category]}</span>
             </dd>
           </div>
-          {team.rank102 !== null && (
+          {team.prevRank !== null && (
             <div>
               <dt>{t.lastRace}</dt>
               <dd>
-                {t.rankText(team.rank102)}　{t.timeText(team.time102)}
+                {t.rankText(team.prevRank)}　{t.timeText(team.prevTime)}
               </dd>
             </div>
           )}
@@ -129,11 +132,11 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
               </dd>
             </div>
           )}
-          {team.category === 'union' && team.time102 && (
+          {team.category === 'union' && team.prevTime && (
             <div>
               <dt>{t.lastRace}</dt>
               <dd>
-                {t.ref}　{t.timeText(team.time102)}
+                {t.ref}　{t.timeText(team.prevTime)}
               </dd>
             </div>
           )}
@@ -186,7 +189,7 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
                           name: runner.name,
                           grade: runner.grade,
                           university: team.name,
-                          edition: isRaceRoster ? ENTRY_META.rosterEdition : ENTRY_META.edition,
+                          edition: sourceEdition,
                           section: isRaceRoster ? runner.section : null,
                           time: runner.time,
                           rank: runner.sectionRank,
@@ -210,7 +213,9 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
         </div>
       </div>
 
-      <p className="note">{t.pending}</p>
+      {Number(ENTRY_META.rosterEdition) !== Number(ENTRY_META.edition) && (
+        <p className="note">{t.pending(ENTRY_META.edition)}</p>
+      )}
 
       <p className="note">
         {t.sourceHead}：
@@ -218,7 +223,7 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
           <span key={source.url}>
             {i > 0 && '、'}
             <a href={source.url} target="_blank" rel="noreferrer">
-              {t.sources[i] ?? source.label}
+              {lang === 'ja' ? source.label : source.labelZh}
             </a>
           </span>
         ))}

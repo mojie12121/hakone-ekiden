@@ -1,16 +1,10 @@
 import { nextEdition } from '../lib/format'
+import { SITE_UPDATED_AT, SITE_UPDATES } from '../data/updates'
 import { useContent } from '../i18n/useContent'
-
-const TOPIC_META = [
-  { date: '2026.12.08', isNew: true, href: '#about' },
-  { date: '2026.12.01', isNew: true, href: '#course' },
-  { date: '2026.11.20', isNew: false, href: '#pace' },
-  { date: '2026.11.02', isNew: false, href: '#teams' },
-]
 
 export default function Hero() {
   const { ui, lang } = useContent()
-  const { edition, year, days } = nextEdition()
+  const { edition, year, days, phase } = nextEdition()
   const weekday = new Date(year, 0, 2).toLocaleDateString(lang === 'ja' ? 'ja-JP' : 'zh-CN', {
     weekday: 'short',
   })
@@ -37,11 +31,19 @@ export default function Hero() {
           <div className="banner__aside">
             <p className="banner__edition">{ui.edition(edition)}</p>
             <p className="banner__date">{ui.dateRange(year, weekday)}</p>
-            <p className="banner__count">
-              <b>{days}</b>
-              <span>{ui.daysUnit}</span>
+            <p className={`banner__count${phase === 'during' ? ' is-live' : ''}`}>
+              {phase === 'during' ? (
+                <b>{ui.raceInProgress}</b>
+              ) : (
+                <>
+                  <b>{days}</b>
+                  <span>{ui.daysUnit}</span>
+                </>
+              )}
             </p>
-            <p className="banner__count-label">{ui.hero.countLabel}</p>
+            <p className="banner__count-label">
+              {phase === 'during' ? ui.hero.countLabelDuring : ui.hero.countLabel}
+            </p>
             <ul className="banner__stats">
               {ui.hero.stats.map((stat) => (
                 <li key={stat.label}>
@@ -60,10 +62,10 @@ export default function Hero() {
       <div className="topics">
         <div className="box__head">
           <h2>{ui.hero.topicsHead}</h2>
-          <span className="box__head-note">{ui.hero.updated}</span>
+          <span className="box__head-note">{ui.hero.updated(SITE_UPDATED_AT)}</span>
         </div>
         <ul className="topics__list">
-          {TOPIC_META.map((topic, i) => (
+          {SITE_UPDATES.map((topic, i) => (
             <li key={topic.date}>
               <span className="topics__date">{topic.date}</span>
               <span className={`badge-new ${topic.isNew ? '' : 'is-hidden'}`}>NEW</span>

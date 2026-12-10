@@ -1,3 +1,5 @@
+import { EDITION, RACE_YEAR } from '../data/edition'
+
 export function pad2(n: number): string {
   return String(n).padStart(2, '0')
 }
@@ -28,11 +30,26 @@ export function clockToSeconds(h: number, m: number, s: number): number {
   return h * 3600 + m * 60 + s
 }
 
-/** 次回大会（1月2日）までの残り日数と、その大会の回次 */
+export type RacePhase = 'before' | 'during' | 'after'
+
+/**
+ * 大会前は開幕まで、1月2日・3日は「開催中」、4日以降は次回大会までの日数を返す。
+ * 回次は edition.json を基準にする（年からの逆算だと中止年でずれるため）。
+ */
 export function nextEdition(now = new Date()) {
-  const year = now.getFullYear()
-  const thisYearStart = new Date(year, 0, 2, 0, 0, 0)
-  const target = now.getTime() < thisYearStart.getTime() ? thisYearStart : new Date(year + 1, 0, 2, 0, 0, 0)
-  const days = Math.ceil((target.getTime() - now.getTime()) / 86_400_000)
-  return { days, edition: target.getFullYear() - 1924, year: target.getFullYear() }
+  const start = new Date(RACE_YEAR, 0, 2, 0, 0, 0)
+  const end = new Date(RACE_YEAR, 0, 3, 23, 59, 59, 999)
+
+  if (now.getTime() < start.getTime()) {
+    const days = Math.ceil((start.getTime() - now.getTime()) / 86_400_000)
+    return { days, edition: EDITION, year: RACE_YEAR, phase: 'before' as RacePhase }
+  }
+  if (now.getTime() <= end.getTime()) {
+    return { days: 0, edition: EDITION, year: RACE_YEAR, phase: 'during' as RacePhase }
+  }
+
+  const nextYear = RACE_YEAR + 1
+  const nextStart = new Date(nextYear, 0, 2, 0, 0, 0)
+  const days = Math.ceil((nextStart.getTime() - now.getTime()) / 86_400_000)
+  return { days, edition: EDITION + 1, year: nextYear, phase: 'after' as RacePhase }
 }

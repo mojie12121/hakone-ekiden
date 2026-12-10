@@ -2,12 +2,12 @@
 """箱根駅伝公式サイトから出場校・選手データを取得して src/data/entries.ts を生成する。
 
 取得元（すべて公式サイト）:
-  - 過去の記録 / 大会詳細      : 第102回の総合順位・タイム
-  - 過去の記録 / 出場選手リスト : 第102回の区間エントリー（10名×21チーム）
+  - 過去の記録 / 大会詳細      : 前回大会（edition.json の rosterEdition）の総合順位・タイム
+  - 過去の記録 / 出場選手リスト : 前回大会の区間エントリー（10名×21チーム）
   - 過去の記録 / 大学詳細       : 各区間の区間順位
   - 過去の記録 / 大学一覧       : 出場回数・優勝回数
-  - 第103回予選会 チーム成績PDF : 予選会通過10校の順位・タイム
-  - 第103回予選会 総合結果PDF   : 通過校の予選会メンバー（10名）と個人記録
+  - 予選会 チーム成績PDF       : 予選会通過10校の順位・タイム
+  - 予選会 総合結果PDF         : 通過校の予選会メンバー（10名）と個人記録
 
 使い方:
   python scripts/scrape_entries.py            # 取得して entries.ts を更新
@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -32,11 +33,15 @@ DATA_DIR = Path(__file__).parent.parent / "src" / "data"
 OUT = DATA_DIR / "entries.ts"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36"
 
-# 第103回大会（2027年）の出場枠
-EDITION = 103
-YEAR = 2027
-ROSTER_EDITION = 102
-ROSTER_YEAR = 2026
+# 大会番号・区間エントリーの届数は src/data/edition.json に集約する
+CONFIG = json.loads((DATA_DIR / "edition.json").read_text(encoding="utf-8"))
+EDITION = CONFIG["entryEdition"]
+YEAR = CONFIG["entryYear"]
+ROSTER_EDITION = CONFIG["rosterEdition"]
+ROSTER_YEAR = CONFIG["rosterYear"]
+YOSEN_YEAR = CONFIG["yosenYear"]
+ROSTER_SOURCE = f"race{ROSTER_EDITION}"
+YOSEN_SOURCE = f"yosen{EDITION}"
 
 # 大学名（日本語）→ 中国語表記
 NAME_ZH = {
@@ -64,13 +69,25 @@ NAME_ZH = {
 }
 
 
+def cache_file(url: str, name: str) -> Path:
+    """URL ごとにキャッシュ名を分ける。同じ detail.html でも届数が違えば別ファイル。"""
+    digest = hashlib.sha1(url.encode("utf-8")).hexdigest()[:10]
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-")[:48] or "cache"
+    return CACHE / f"{stem}-{digest}"
+
+
 def fetch(url: str, name: str, offline: bool = False) -> bytes:
     CACHE.mkdir(parents=True, exist_ok=True)
-    path = CACHE / name
-    if path.exists():
-        return path.read_bytes()
+    path = cache_file(url, name)
+    legacy = CACHE / name
     if offline:
+        for candidate in (path, legacy):
+            if candidate.exists():
+                if candidate == legacy and not path.exists():
+                    path.write_bytes(candidate.read_bytes())
+                return path.read_bytes()
         raise SystemExit(f"キャッシュがありません: {name}")
+    # 通常実行は常に再取得する。古いキャッシュを黙って使わない。
     subprocess.run(
         ["curl", "-fsSL", "-m", "40", "-A", UA, url, "-o", str(path)],
         check=True,
@@ -96,7 +113,7 @@ def main() -> None:
     ap.add_argument("--offline", action="store_true")
     args = ap.parse_args()
 
-    # ---- 1. 第102回の総合順位 ----
+    # ---- 1. 前回大会の総合順位 ----
     tr = soup_of(fetch(f"{BASE}/record/tournaments.php", "tournaments.html", args.offline))
     tn = None
     for a in tr.find_all("a", href=True):
@@ -105,7 +122,7 @@ def main() -> None:
             if m:
                 tn = m.group(1)
     if not tn:
-        raise SystemExit("第102回の大会IDが見つかりません")
+        raise SystemExit(f"第{ROSTER_EDITION}回の大会IDが見つかりません")
 
     det = soup_of(fetch(f"{BASE}/record/tournament-detail.php?tn={tn}", "detail.html", args.offline))
     standings = {}
@@ -123,7 +140,7 @@ def main() -> None:
             "return": cells[4],
         }
 
-    # ---- 2. 第102回の区間エントリー ----
+    # ---- 2. 前回大会の区間エントリー ----
     roster_soup = soup_of(
         fetch(
             f"{BASE}/record/tournament-runners.php?tournament_count={ROSTER_EDITION}",
@@ -204,9 +221,10 @@ def main() -> None:
         }
 
     # ---- 5. 予選会の結果と通過校 ----
-    team_pdf = CACHE / "yosen-team.pdf"
-    if not team_pdf.exists():
-        team_pdf.write_bytes(fetch(f"{BASE}/_assets/2026/103yosen_teamresult.pdf", "yosen-team.pdf", args.offline))
+    team_url = f"{BASE}/_assets/{YOSEN_YEAR}/{EDITION}yosen_teamresult.pdf"
+    team_pdf = cache_file(team_url, "yosen-team.pdf")
+    # 通常実行では PDF も再取得する（--offline のときだけキャッシュを使う）。
+    fetch(team_url, "yosen-team.pdf", args.offline)
     txt = subprocess.run(
         ["pdftotext", "-enc", "UTF-8", "-layout", str(team_pdf), "-"],
         capture_output=True,
@@ -222,9 +240,9 @@ def main() -> None:
     # ---- 6. 予選会メンバー（総合結果PDFを座標から再構成） ----
     import pymupdf
 
-    pdf = CACHE / "yosen-sougou.pdf"
-    if not pdf.exists():
-        pdf.write_bytes(fetch(f"{BASE}/_assets/2026/103yosen_sougou.pdf", "yosen-sougou.pdf", args.offline))
+    sougou_url = f"{BASE}/_assets/{YOSEN_YEAR}/{EDITION}yosen_sougou.pdf"
+    pdf = cache_file(sougou_url, "yosen-sougou.pdf")
+    fetch(sougou_url, "yosen-sougou.pdf", args.offline)
     doc = pymupdf.open(pdf)
     rows = []
     for page in doc:
@@ -291,7 +309,7 @@ def main() -> None:
             continue
         yosen_ok[name] = team
 
-    # ---- 7. 第103回 出場校を構成 ----
+    # ---- 7. 今回の出場校を構成 ----
     seeds = sorted(
         [(v["rank"], k) for k, v in standings.items() if v["rank"] is not None and v["rank"] <= 10],
     )
@@ -302,8 +320,8 @@ def main() -> None:
                 "name": name,
                 "nameZh": NAME_ZH.get(name, name),
                 "category": "seed",
-                "rank102": rank,
-                "time102": standings[name]["time"],
+                "prevRank": rank,
+                "prevTime": standings[name]["time"],
                 "yosenRank": None,
                 "yosenTime": None,
             }
@@ -315,8 +333,8 @@ def main() -> None:
                 "name": q["name"],
                 "nameZh": NAME_ZH.get(q["name"], q["name"]),
                 "category": "qualifier",
-                "rank102": st["rank"] if st and st["rank"] else None,
-                "time102": st["time"] if st else None,
+                "prevRank": st["rank"] if st and st["rank"] else None,
+                "prevTime": st["time"] if st else None,
                 "yosenRank": q["rank"],
                 "yosenTime": q["time"],
             }
@@ -326,8 +344,8 @@ def main() -> None:
             "name": "関東学生連合",
             "nameZh": NAME_ZH["関東学生連合"],
             "category": "union",
-            "rank102": None,
-            "time102": standings.get("関東学生連合", {}).get("time"),
+            "prevRank": None,
+            "prevTime": standings.get("関東学生連合", {}).get("time"),
             "yosenRank": None,
             "yosenTime": None,
         }
@@ -346,8 +364,8 @@ def main() -> None:
         team["wins"] = rec["wins"] if rec else None
 
         if name in yosen_ok:
-            team["rosterSource"] = "yosen103"
-            team["rosterLabel"] = "第103回予選会 メンバー"
+            team["rosterSource"] = YOSEN_SOURCE
+            team["rosterLabel"] = f"第{EDITION}回予選会 メンバー"
             team["roster"] = [
                 {
                     "section": None,
@@ -360,8 +378,8 @@ def main() -> None:
                 for r in yosen_ok[name]["runners"]
             ]
         elif name in rosters:
-            team["rosterSource"] = "race102"
-            team["rosterLabel"] = "第102回 区間エントリー"
+            team["rosterSource"] = f"race{ROSTER_EDITION}"
+            team["rosterLabel"] = f"第{ROSTER_EDITION}回 区間エントリー"
             team["roster"] = rosters[name]
         else:
             team["rosterSource"] = None
@@ -399,7 +417,7 @@ def main() -> None:
                         rid_by_name.setdefault((int(idx), norm(runner[2])), int(runner[4]))
 
         for team in teams:
-            if team["rosterSource"] != "yosen103":
+            if team["rosterSource"] != YOSEN_SOURCE:
                 continue
             idx = uni_index.get(team["name"])
             if idx is None:
@@ -415,7 +433,7 @@ def main() -> None:
 
     # 並び順: シード（前回順位順）→ 予選会（順位順）→ 連合
     order = {"seed": 0, "qualifier": 1, "union": 2}
-    teams.sort(key=lambda t: (order[t["category"]], t["rank102"] or t["yosenRank"] or 99))
+    teams.sort(key=lambda t: (order[t["category"]], t["prevRank"] or t["yosenRank"] or 99))
 
     payload = {
         "edition": EDITION,
@@ -424,13 +442,26 @@ def main() -> None:
         "rosterYear": ROSTER_YEAR,
         "generatedAt": time.strftime("%Y-%m-%d"),
         "sources": [
-            {"label": f"第{ROSTER_EDITION}回 大会結果", "url": f"{BASE}/record/tournament-detail.php?tn={tn}"},
+            {
+                "label": f"第{ROSTER_EDITION}回 大会結果",
+                "labelZh": f"第{ROSTER_EDITION}届 大会成绩",
+                "url": f"{BASE}/record/tournament-detail.php?tn={tn}",
+            },
             {
                 "label": f"第{ROSTER_EDITION}回 出場選手リスト",
+                "labelZh": f"第{ROSTER_EDITION}届 出场选手名单",
                 "url": f"{BASE}/record/tournament-runners.php?tournament_count={ROSTER_EDITION}",
             },
-            {"label": "第103回 予選会 チーム成績", "url": f"{BASE}/_assets/2026/103yosen_teamresult.pdf"},
-            {"label": "第103回 予選会 総合結果", "url": f"{BASE}/_assets/2026/103yosen_sougou.pdf"},
+            {
+                "label": f"第{EDITION}回 予選会 チーム成績",
+                "labelZh": f"第{EDITION}届 预选赛 团队成绩",
+                "url": f"{BASE}/_assets/{YOSEN_YEAR}/{EDITION}yosen_teamresult.pdf",
+            },
+            {
+                "label": f"第{EDITION}回 予選会 総合結果",
+                "labelZh": f"第{EDITION}届 预选赛 综合成绩",
+                "url": f"{BASE}/_assets/{YOSEN_YEAR}/{EDITION}yosen_sougou.pdf",
+            },
         ],
         "teams": teams,
     }
@@ -439,7 +470,7 @@ def main() -> None:
         "/* このファイルは scripts/scrape_entries.py が生成します。手で編集しないでください。 */\n\n"
         "export type TeamCategory = 'seed' | 'qualifier' | 'union'\n\n"
         "export type EntryRunner = {\n"
-        "  /** 区間（第102回区間エントリーのみ） */\n"
+        f"  /** 区間（第{ROSTER_EDITION}回区間エントリーのみ） */\n"
         "  section: number | null\n"
         "  /** 区間順位 または 予選会個人順位 */\n"
         "  sectionRank: number | null\n"
@@ -454,14 +485,14 @@ def main() -> None:
         "  name: string\n"
         "  nameZh: string\n"
         "  category: TeamCategory\n"
-        "  rank102: number | null\n"
-        "  time102: string | null\n"
+        "  prevRank: number | null\n"
+        "  prevTime: string | null\n"
         "  yosenRank: number | null\n"
         "  yosenTime: string | null\n"
         "  appearances: number | null\n"
         "  wins: number | null\n"
         "  officialUrl: string\n"
-        "  rosterSource: 'race102' | 'yosen103' | null\n"
+        "  rosterSource: `race${number}` | `yosen${number}` | null\n"
         "  rosterLabel: string | null\n"
         "  roster: EntryRunner[]\n"
         "}\n\n"
@@ -481,8 +512,8 @@ def main() -> None:
     print(f"teams={len(teams)} seed={sum(1 for t in teams if t['category']=='seed')} "
           f"qualifier={sum(1 for t in teams if t['category']=='qualifier')} "
           f"union={sum(1 for t in teams if t['category']=='union')}")
-    print(f"rosters: race102={sum(1 for t in teams if t['rosterSource']=='race102')} "
-          f"yosen103={sum(1 for t in teams if t['rosterSource']=='yosen103')} "
+    print(f"rosters: race={sum(1 for t in teams if (t['rosterSource'] or '').startswith('race'))} "
+          f"yosen={sum(1 for t in teams if (t['rosterSource'] or '').startswith('yosen'))} "
           f"none={sum(1 for t in teams if not t['rosterSource'])}")
     print(f"区間順位の取得数={sum(1 for t in teams for r in t['roster'] if r['sectionRank'] is not None)}")
     print(f"written: {OUT}")

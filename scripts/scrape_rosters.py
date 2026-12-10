@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""全102大会の区間エントリー（選手・区間タイム）を取得し、区間順位を算出する。
+"""前回大会までの区間エントリー（選手・区間タイム）を取得し、区間順位を算出する。
 
 取得元: https://www.hakone-ekiden.jp/record/tournament-runners.php?tournament_count=N
 
@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -26,14 +27,28 @@ DATA = Path(__file__).parent.parent / "src" / "data"
 OUT = DATA / "rosters.ts"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36"
 
+CONFIG = json.loads((DATA / "edition.json").read_text(encoding="utf-8"))
+ROSTER_EDITION = CONFIG["rosterEdition"]
+
+
+def cache_file(url: str, name: str) -> Path:
+    digest = hashlib.sha1(url.encode("utf-8")).hexdigest()[:10]
+    stem = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-")[:48] or "cache"
+    return CACHE / f"{stem}-{digest}"
+
 
 def fetch(url: str, name: str, offline: bool = False) -> bytes:
     CACHE.mkdir(parents=True, exist_ok=True)
-    path = CACHE / name
-    if path.exists():
-        return path.read_bytes()
+    path = cache_file(url, name)
+    legacy = CACHE / name
     if offline:
+        for candidate in (path, legacy):
+            if candidate.exists():
+                if candidate == legacy and not path.exists():
+                    path.write_bytes(candidate.read_bytes())
+                return path.read_bytes()
         raise SystemExit(f"キャッシュがありません: {name}")
+    # 通常実行は常に再取得する。古いキャッシュを黙って使わない。
     subprocess.run(
         ["curl", "-fsSL", "-m", "40", "-A", UA, url, "-o", str(path)],
         check=True,
@@ -75,7 +90,7 @@ def main() -> None:
 
     union_names = {"関東学生連合", "関東学連選抜", "日本学連選抜", "日本学生連合"}
 
-    for no in range(1, 103):
+    for no in range(1, ROSTER_EDITION + 1):
         soup = BeautifulSoup(
             fetch(
                 f"{BASE}/record/tournament-runners.php?tournament_count={no}",
@@ -148,26 +163,26 @@ def main() -> None:
                 key = (int(idx), runner[0], runner[3]) if runner[3] is not None else None
                 runner.append(ranks.get(key) if key else None)
 
-    # 第102回は公式の区間順位（entries.ts）と照合する
+    # 前回大会は公式の区間順位（entries.ts）と照合する
     try:
         entries_src = (DATA / "entries.ts").read_text(encoding="utf-8")
         pos = entries_src.index("ENTRY_TEAMS: EntryTeam[] = ") + len("ENTRY_TEAMS: EntryTeam[] = ")
-        teams102 = json.loads(entries_src[pos:])
+        prev_teams = json.loads(entries_src[pos:])
         official = {}
-        for team in teams102:
-            if team["rosterSource"] != "race102":
+        for team in prev_teams:
+            if not (team["rosterSource"] or "").startswith("race"):
                 continue
             for r in team["roster"]:
                 if r["sectionRank"] is not None:
                     official[(team["name"], r["section"])] = r["sectionRank"]
         computed = {}
-        for idx, runners in editions["102"].items():
+        for idx, runners in editions[str(ROSTER_EDITION)].items():
             uname = unis[int(idx)]["ja"]
             for runner in runners:
                 computed[(uname, runner[0])] = runner[5]
         mismatches = [(k, official[k], computed.get(k)) for k in official if computed.get(k) != official[k]]
         rank_checks = len(official)
-        print(f"区間順位の照合（第102回）: {len(official)}件中 不一致 {len(mismatches)}件")
+        print(f"区間順位の照合（第{ROSTER_EDITION}回）: {len(official)}件中 不一致 {len(mismatches)}件")
         for m in mismatches[:5]:
             print("   ", m)
     except Exception as exc:  # noqa: BLE001
