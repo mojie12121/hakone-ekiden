@@ -11,11 +11,12 @@
     "verify": "node scripts/verify-data.mjs",
     "ci": "npm run lint && npm run verify && npm run build",
     "preview": "vite preview",
-    "data": "python scripts/scrape_history.py && python scripts/scrape_rosters.py && python scripts/scrape_entries.py && npm run verify",
+    "data": "python scripts/scrape_history.py && python scripts/scrape_rosters.py && python scripts/scrape_entries.py && python scripts/scrape_team_entry.py && npm run verify",
     "data:entries": "python scripts/scrape_entries.py",
     "data:history": "python scripts/scrape_history.py",
     "data:rosters": "python scripts/scrape_rosters.py",
-    "data:player-photos": "node scripts/fetch-player-photos.mjs"
+    "data:player-photos": "node scripts/fetch-player-photos.mjs",
+    "data:team-entry": "python scripts/scrape_team_entry.py"
   },
   "dependencies": {
     "react": "^19.3.1",

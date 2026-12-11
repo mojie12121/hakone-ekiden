@@ -60,6 +60,45 @@ for (const team of entryTeams) {
   }
 }
 
+const teamEntrySource = read('src/data/team-entry.ts')
+const teamEntryMeta = parseExport(teamEntrySource, 'export const TEAM_ENTRY_META =', 'export const TEAM_ENTRY')
+const teamEntry = parseExport(
+  teamEntrySource,
+  'export const TEAM_ENTRY: Record<string, TeamEntryRunner[]> =',
+)
+
+assert.equal(teamEntryMeta.edition, config.entryEdition, 'TEAM_ENTRY_META.edition が edition.json と不一致')
+assert.equal(teamEntryMeta.year, config.entryYear, 'TEAM_ENTRY_META.year が edition.json と不一致')
+assert.equal(Object.keys(teamEntry).length, 21, 'チームエントリーは21チームである必要があります')
+assert.deepEqual(Object.keys(teamEntry), entryTeams.map((team) => team.name), 'チームエントリーの並びが出場校と不一致です')
+let teamEntryCount = 0
+let teamEntryRid = 0
+let teamEntryNullPb = 0
+for (const [teamName, runners] of Object.entries(teamEntry)) {
+  assert.equal(runners.length, 16, `${teamName}: チームエントリーは16名である必要があります`)
+  assert.equal(new Set(runners.map((runner) => runner.name)).size, 16, `${teamName}: 同名の選手が重複しています`)
+  for (const runner of runners) {
+    assert(/^[1-6]年$/.test(runner.grade), `${teamName} ${runner.name}: 学年が不正です（${runner.grade}）`)
+    assert(runner.name.trim().length > 0, `${teamName}: 氏名が空の選手がいます`)
+    if (runner.pb5k !== null && !/^\d{1,2}:\d{2}\.\d{1,2}$/.test(runner.pb5k)) {
+      assert.fail(`${teamName} ${runner.name}: 5000m の記録が不正です（${runner.pb5k}）`)
+    }
+    if (runner.pb10k !== null && !/^\d{1,2}:\d{2}\.\d{1,2}$/.test(runner.pb10k)) {
+      assert.fail(`${teamName} ${runner.name}: 10000m の記録が不正です（${runner.pb10k}）`)
+    }
+    if (runner.pbHalf !== null && !/^\d:\d{2}:\d{2}$/.test(runner.pbHalf)) {
+      assert.fail(`${teamName} ${runner.name}: ハーフマラソンの記録が不正です（${runner.pbHalf}）`)
+    }
+    if (runner.pb5k === null && runner.pb10k === null && runner.pbHalf === null) {
+      assert.fail(`${teamName} ${runner.name}: 公認記録が1つもありません`)
+    }
+    teamEntryCount += 1
+    if (runner.rid !== null) teamEntryRid += 1
+    if (runner.pb5k === null || runner.pb10k === null || runner.pbHalf === null) teamEntryNullPb += 1
+  }
+}
+assert.equal(teamEntryCount, 336, 'チームエントリーは336名である必要があります')
+
 assert(history.length >= 102, '歴代出場校が102大会未満です')
 assert(
   history.length >= config.rosterEdition,
@@ -108,6 +147,7 @@ console.log('データ検証 OK')
 console.log(`  大会: 第${config.edition}回（${config.year}年） / 出場校: 第${entryMeta.edition}回 / 区間エントリー: 第${config.rosterEdition}回`)
 console.log(`  出場校: ${entryTeams.length} / 歴代: ${history.length}大会 ${historyTeamCount}チーム`)
 console.log(`  区間エントリー: ${rosterCount}チーム ${runnerCount}名 / 写真: ${photoIds.length}名`)
+console.log(`  チームエントリー: ${Object.keys(teamEntry).length}チーム ${teamEntryCount}名（選手ID引き当て ${teamEntryRid}名 / 記録欠損 ${teamEntryNullPb}名）`)
 if (nullTime > 0) console.log(`  参考: 区間タイム未収録 ${nullTime}件`)
 if (unknownName > 0) console.log(`  参考: 解析上の氏名不明 ${unknownName}件`)
 if (rosterWarnings.length > 0) {

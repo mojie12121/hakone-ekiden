@@ -50,6 +50,7 @@ const ja = {
     topicsHead: '新着情報',
     updated: (date: string) => `${date} 更新`,
     topics: [
+      '第103回大会のチームエントリー（16名）を公開しました',
       '第103回大会の情報を更新しました',
       'コース標高図（10区間）を公開しました',
       'タイム予測ツールを公開しました',
@@ -167,8 +168,13 @@ const ja = {
     wins: '優勝回数',
     times: '回',
     official: '公式サイトで見る',
+    teamEntryTab: (edition: number) => `第${edition}回 チームエントリー（16名）`,
+    sectionEntryTab: (edition: number) => `第${edition}回 区間エントリー（10名）`,
+    teamTh: ['学年', '選手', '5000m', '10000m', 'ハーフ'],
+    teamEntryNote: (edition: number, date: string) =>
+      `第${edition}回 チームエントリー（16名）／公式サイト ${date} 掲載`,
     pending: (edition: number) =>
-      `※ 第${edition}回大会のチームエントリー（16名）と区間エントリーは、公式サイトで12月中旬以降に公開されます。公開後に本サイトのデータを更新します。`,
+      `※ 第${edition}回大会の区間エントリー（各校10名）は12月下旬に公開予定です。公開後に本サイトのデータを更新します。`,
     sourceHead: '出典',
     fetched: '取得日',
     ref: '参考',
@@ -358,6 +364,7 @@ const zh: Messages = {
     topicsHead: '最新消息',
     updated: (date: string) => `${date} 更新`,
     topics: [
+      '公开了第103届大会的球队报名名单（16人）',
       '更新了第103届大会的信息',
       '公开了路线海拔图（10个区间）',
       '公开了时间预测工具',
@@ -475,8 +482,13 @@ const zh: Messages = {
     wins: '夺冠次数',
     times: '次',
     official: '在官网查看',
+    teamEntryTab: (edition: number) => `第${edition}届 球队报名名单（16人）`,
+    sectionEntryTab: (edition: number) => `第${edition}届 区间报名名单（10人）`,
+    teamTh: ['年级', '选手', '5000m', '10000m', '半程马拉松'],
+    teamEntryNote: (edition: number, date: string) =>
+      `第${edition}届 球队报名名单（16人）／官网 ${date} 发布`,
     pending: (edition: number) =>
-      `※ 第${edition}届大会的16人报名名单与区间名单，将在官网于12月中旬以后公布。公布后本站会更新数据。`,
+      `※ 第${edition}届大会的区间报名名单（各校10人）预计12月下旬公布，公布后本站会更新数据。`,
     sourceHead: '来源',
     fetched: '取得日期',
     ref: '参考',

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import SectionHeading from './SectionHeading'
 import { ENTRY_META, ENTRY_TEAMS, type EntryTeam } from '../data/entries'
+import { TEAM_ENTRY, TEAM_ENTRY_META } from '../data/team-entry'
 import type { PlayerTarget } from './PlayerProfile'
 import { useContent } from '../i18n/useContent'
 
@@ -14,8 +15,11 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
   const { ui, lang } = useContent()
   const t = ui.entry
   const [selectedName, setSelectedName] = useState(ENTRY_TEAMS[0].name)
+  const [rosterView, setRosterView] = useState<'team' | 'section'>('team')
 
   const team = ENTRY_TEAMS.find((item) => item.name === selectedName) ?? ENTRY_TEAMS[0]
+  const teamEntry = TEAM_ENTRY[team.name]
+  const showTeamEntry = Boolean(teamEntry) && rosterView === 'team'
   const nameOf = (item: EntryTeam) => (lang === 'ja' ? item.name : item.nameZh)
   const isRaceRoster = Boolean(team.rosterSource?.startsWith('race'))
   const sourceEdition = team.rosterSource
@@ -91,7 +95,11 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
         <div className="box__head">
           <h2>{t.rosterHead}</h2>
           <span className="box__head-note">
-            {isRaceRoster ? t.rosterRace(sourceEdition) : t.rosterYosen(sourceEdition)}
+            {showTeamEntry
+              ? t.teamEntryNote(TEAM_ENTRY_META.edition, TEAM_ENTRY_META.publishedAt.replaceAll('-', '.'))
+              : isRaceRoster
+                ? t.rosterRace(sourceEdition)
+                : t.rosterYosen(sourceEdition)}
           </span>
         </div>
 
@@ -160,9 +168,83 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
           )}
         </dl>
 
+        <div className="roster-switch" role="tablist" aria-label={t.rosterHead}>
+          {teamEntry && (
+            <>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={showTeamEntry}
+                className={showTeamEntry ? 'is-active' : ''}
+                onClick={() => setRosterView('team')}
+              >
+                {t.teamEntryTab(TEAM_ENTRY_META.edition)}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!showTeamEntry}
+                className={showTeamEntry ? '' : 'is-active'}
+                onClick={() => setRosterView('section')}
+              >
+                {t.sectionEntryTab(sourceEdition)}
+              </button>
+            </>
+          )}
+        </div>
+
         <div className="table-scroll">
-          <table className="table table--roster">
-            <thead>
+          {showTeamEntry && teamEntry ? (
+            <>
+              <table className="table table--roster table--team-entry">
+                <thead>
+                  <tr>
+                    {t.teamTh.map((label, i) => (
+                      <th scope="col" key={label} className={i === 0 || i >= 2 ? 'cell-num' : undefined}>
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {teamEntry.map((runner) => (
+                    <tr key={runner.name}>
+                      <td className="cell-num">{runner.grade}</td>
+                      <th scope="row">
+                        {runner.rid ? (
+                          <button
+                            type="button"
+                            className="link-team"
+                            onClick={() =>
+                              onOpenPlayer({
+                                rid: runner.rid,
+                                name: runner.name,
+                                grade: runner.grade,
+                                university: team.name,
+                                edition: TEAM_ENTRY_META.edition,
+                                section: null,
+                                time: '',
+                                rank: null,
+                              })
+                            }
+                          >
+                            {runner.name}
+                          </button>
+                        ) : (
+                          runner.name
+                        )}
+                      </th>
+                      <td className="cell-num">{runner.pb5k ?? t.none}</td>
+                      <td className="cell-num">{runner.pb10k ?? t.none}</td>
+                      <td className="cell-num">{runner.pbHalf ?? t.none}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          ) : (
+            <table className="table table--roster">
+              <thead>
               <tr>
                 {(isRaceRoster ? t.raceTh : t.yosenTh).map((label, i) => (
                   <th scope="col" key={label} className={i === 0 || i >= 3 ? 'cell-num' : undefined}>
@@ -170,52 +252,53 @@ export default function Entry({ onOpenPlayer }: { onOpenPlayer: (target: PlayerT
                   </th>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {team.roster.map((runner) => (
-                <tr
-                  key={`${runner.name}-${runner.section ?? runner.sectionRank}`}
-                  className={runner.sectionRank === 1 ? 'is-award' : undefined}
-                >
-                  <td className="cell-num">{isRaceRoster ? runner.section : runner.sectionRank}</td>
-                  <td>{runner.grade}</td>
-                  <th scope="row">
-                    <button
-                      type="button"
-                      className="link-team"
-                      onClick={() =>
-                        onOpenPlayer({
-                          rid: runner.rid,
-                          name: runner.name,
-                          grade: runner.grade,
-                          university: team.name,
-                          edition: sourceEdition,
-                          section: isRaceRoster ? runner.section : null,
-                          time: runner.time,
-                          rank: runner.sectionRank,
-                        })
-                      }
-                    >
-                      {runner.name}
-                    </button>
-                  </th>
-                  {isRaceRoster && (
-                    <td className="cell-num">
-                      {runner.sectionRank}
-                      {runner.sectionRank === 1 && <span className="roster-award">{t.sectionAward}</span>}
-                    </td>
-                  )}
-                  <td className="cell-num">{runner.time}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {team.roster.map((runner) => (
+                  <tr
+                    key={`${runner.name}-${runner.section ?? runner.sectionRank}`}
+                    className={runner.sectionRank === 1 ? 'is-award' : undefined}
+                  >
+                    <td className="cell-num">{isRaceRoster ? runner.section : runner.sectionRank}</td>
+                    <td>{runner.grade}</td>
+                    <th scope="row">
+                      <button
+                        type="button"
+                        className="link-team"
+                        onClick={() =>
+                          onOpenPlayer({
+                            rid: runner.rid,
+                            name: runner.name,
+                            grade: runner.grade,
+                            university: team.name,
+                            edition: sourceEdition,
+                            section: isRaceRoster ? runner.section : null,
+                            time: runner.time,
+                            rank: runner.sectionRank,
+                          })
+                        }
+                      >
+                        {runner.name}
+                      </button>
+                    </th>
+                    {isRaceRoster && (
+                      <td className="cell-num">
+                        {runner.sectionRank}
+                        {runner.sectionRank === 1 && <span className="roster-award">{t.sectionAward}</span>}
+                      </td>
+                    )}
+                    <td className="cell-num">{runner.time}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
-      </div>
 
-      {Number(ENTRY_META.rosterEdition) !== Number(ENTRY_META.edition) && (
-        <p className="note">{t.pending(ENTRY_META.edition)}</p>
-      )}
+        {Number(ENTRY_META.rosterEdition) !== Number(ENTRY_META.edition) && (
+          <p className="note">{t.pending(ENTRY_META.edition)}</p>
+        )}
+      </div>
 
       <p className="note">
         {t.sourceHead}：
